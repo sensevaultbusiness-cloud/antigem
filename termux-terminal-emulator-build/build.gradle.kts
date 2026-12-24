@@ -30,7 +30,7 @@ android {
 
     sourceSets {
         named("main") {
-            java.srcDir(terminalSources.resolve("java"))
+            java.directories += terminalSources.resolve("java").absolutePath
         }
     }
 

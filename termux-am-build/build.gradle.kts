@@ -27,7 +27,7 @@ android {
     }
     sourceSets {
         named("main") {
-            java.srcDir(File(termuxAm, "java"))
+            java.directories += File(termuxAm, "java").absolutePath
             manifest.srcFile(File(termuxAm, "AndroidManifest.xml"))
         }
     }
