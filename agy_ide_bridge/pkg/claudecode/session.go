@@ -78,10 +78,10 @@ func hostFromURL(s string) string {
 	if i := strings.Index(s, "://"); i >= 0 {
 		s = s[i+3:]
 	}
-	if i := strings.Index(s, '/'); i >= 0 {
+	if i := strings.Index(s, "/"); i >= 0 {
 		s = s[:i]
 	}
-	if i := strings.Index(s, ':'); i >= 0 {
+	if i := strings.Index(s, ":"); i >= 0 {
 		s = s[:i]
 	}
 	return s
