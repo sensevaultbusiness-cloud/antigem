@@ -32,7 +32,7 @@ object CredentialVault {
     fun encrypt(plain: String): String {
         val iv = ByteArray(12)
         for (i in iv.indices) {
-            iv[i] = SecureRandom().nextInt(256)
+            iv[i] = SecureRandom().nextInt(256).toByte()
         }
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, getOrCreateKey(), GCMParameterSpec(128, iv))

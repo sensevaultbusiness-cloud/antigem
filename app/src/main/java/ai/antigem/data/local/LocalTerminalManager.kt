@@ -221,7 +221,7 @@ class LocalPtySession(
                     this
                 )
                 try {
-                    terminalSession.updateSize(safeCols, safeRows)
+                    terminalSession.updateSize(safeCols, safeRows, 0, 0)
                 } catch (_: Exception) {}
             } else {
                 val prefix = LocalEnvironmentManager.getPrefixDir(context)
@@ -310,7 +310,7 @@ class LocalPtySession(
                     this
                 )
                 try {
-                    terminalSession.updateSize(safeCols, safeRows)
+                    terminalSession.updateSize(safeCols, safeRows, 0, 0)
                 } catch (_: Exception) {
                 }
             }
@@ -788,7 +788,7 @@ class LocalPtySession(
     private fun hookEmulatorForSsh(session: TerminalSession) {
         try {
             if (session.emulator == null) {
-                session.initializeEmulator(ptyCols, ptyRows)
+                session.initializeEmulator(ptyCols, ptyRows, 0, 0)
             }
             val emulator = session.emulator ?: return
             try {
@@ -1024,7 +1024,7 @@ class LocalPtySession(
         }
     }
 
-    override fun onPasteTextFromClipboard(session: TerminalSession) {
+    override fun onPasteTextFromClipboard(session: TerminalSession?) {
         try {
             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
             val clip = clipboard?.primaryClip
@@ -1074,6 +1074,14 @@ class LocalPtySession(
     override fun logStackTrace(tag: String, e: Exception) {
         Log.e(TAG, "[$id][TermuxStack]", e)
     }
+
+    override fun setTerminalShellPid(session: TerminalSession, pid: Int) {
+        // This class does not track terminal shell PIDs (SSH uses its own channel).
+    }
+
+    override fun hasLogLevelDebug(): Boolean = true
+
+    override fun hasLogLevelVerbose(): Boolean = true
 
     fun write(text: String) {
         if (_isExited.value) return
@@ -1137,7 +1145,7 @@ class LocalPtySession(
         LocalTerminalManager.lastKnownWidthPx = widthPx
         LocalTerminalManager.lastKnownHeightPx = heightPx
         try {
-            terminalSession.updateSize(cols, rows)
+            terminalSession.updateSize(cols, rows, widthPx, heightPx)
         } catch (_: Exception) {
         }
         if (isSsh) {

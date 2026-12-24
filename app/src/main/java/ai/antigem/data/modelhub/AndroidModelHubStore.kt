@@ -15,11 +15,12 @@ import android.database.sqlite.SQLiteOpenHelper
  * by id, list queries, patch helpers).
  */
 class AndroidModelHubStore(context: Context) :
-    SQLiteOpenHelper(context, "modelhub.db", null, MODEL_HUB_DB_VERSION) {
+    SQLiteOpenHelper(context, "modelhub.db", null, MODEL_HUB_DB_VERSION),
+    ModelHubStore {
 
     private val db: SQLiteDatabase get() = writableDatabase
 
-    override fun onCreate(database: SQLiteDatabase, version: Int, steps: Int) {
+    override fun onCreate(database: SQLiteDatabase) {
         for (sql in MODEL_HUB_SCHEMA_V1) database.execSQL(sql)
     }
 
@@ -34,8 +35,8 @@ class AndroidModelHubStore(context: Context) :
     private fun <T> select(sql: String, args: Array<Any?> = arrayOf(), mapper: (Cursor) -> T): List<T> {
         val out = mutableListOf<T>()
         val selArgs = args.map { it?.toString() }.toTypedArray()
-        db.query(sql, selArgs, null, null, null, null).use { cur ->
-            while (cur.next()) out.add(mapper(cur))
+        db.query(sql, selArgs, null, null, null, null, null).use { cur ->
+            while (cur.moveToNext()) out.add(mapper(cur))
         }
         return out
     }
@@ -151,7 +152,7 @@ class AndroidModelHubStore(context: Context) :
     override fun saveSource(record: ModelHubSourceRecord) {
         db.execSQL(
             "INSERT OR REPLACE INTO model_sources(id, sourceId, name, enabled, lastRefresh, createdAt, updatedAt) VALUES(?,?,?,?,?,?,?)",
-            arrayOf(record.id, record.sourceId, record.name, if (record.enabled) 1 else 0, record.lastRefresh, record.createdAt, record.updatedAt)
+            arrayOf<Any?>(record.id, record.sourceId, record.name, if (record.enabled) 1 else 0, record.lastRefresh, record.createdAt, record.updatedAt)
         )
     }
 
@@ -160,7 +161,7 @@ class AndroidModelHubStore(context: Context) :
 
     override fun setSourceEnabled(id: String, enabled: Boolean) {
         if (source(id) == null) return
-        db.execSQL("UPDATE model_sources SET enabled = ? WHERE id = ?", arrayOf(if (enabled) 1 else 0, id))
+        db.execSQL("UPDATE model_sources SET enabled = ? WHERE id = ?", arrayOf<Any?>(if (enabled) 1 else 0, id))
     }
 
     // ---- ModelHubStore: models ----
@@ -171,7 +172,7 @@ class AndroidModelHubStore(context: Context) :
     override fun saveModel(record: ModelHubModelRecord) {
         db.execSQL(
             "INSERT OR REPLACE INTO model_metadata_cache(id, modelId, sourceId, sourceRepositoryId, modelName, publisher, sourceRevision, licenseClass, gated, state, cachedAt) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
-            arrayOf(record.id, record.id, record.sourceId, record.sourceRepositoryId, record.modelName, record.publisher, record.sourceRevision, record.licenseClass, if (record.gated) 1 else 0, record.state, record.cachedAt)
+            arrayOf<Any?>(record.id, record.id, record.sourceId, record.sourceRepositoryId, record.modelName, record.publisher, record.sourceRevision, record.licenseClass, if (record.gated) 1 else 0, record.state, record.cachedAt)
         )
     }
 
@@ -186,7 +187,7 @@ class AndroidModelHubStore(context: Context) :
     override fun saveArtifact(record: ModelHubArtifactRecord) {
         db.execSQL(
             "INSERT OR REPLACE INTO model_artifacts(id, repoId, filePath, fileFormat, sizeBytes, revision, sha256, urlProvider, sidecars, runtimeCompatibility, memoryEstimate, license, required) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
-            arrayOf(record.id, record.repoId, record.filePath, record.fileFormat, record.sizeBytes, record.revision, record.sha256, record.urlProvider, record.sidecars.joinToString(","), record.runtimeCompatibility.joinToString(","), record.memoryEstimate, record.license, if (record.required) 1 else 0)
+            arrayOf<Any?>(record.id, record.repoId, record.filePath, record.fileFormat, record.sizeBytes, record.revision, record.sha256, record.urlProvider, record.sidecars.joinToString(","), record.runtimeCompatibility.joinToString(","), record.memoryEstimate, record.license, if (record.required) 1 else 0)
         )
     }
 
@@ -204,7 +205,7 @@ class AndroidModelHubStore(context: Context) :
     override fun saveDownloadTask(record: ModelHubDownloadTaskRecord) {
         db.execSQL(
             "INSERT OR REPLACE INTO model_download_tasks(id, modelId, filePath, status, totalBytes, downloadedBytes, etag, sha256, url, destinationPath, revision, createdAt, updatedAt) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
-            arrayOf(record.id, record.modelId, record.filePath, record.status, record.totalBytes, record.downloadedBytes, record.etag, record.sha256, record.url, record.destinationPath, record.revision, record.createdAt, record.updatedAt)
+            arrayOf<Any?>(record.id, record.modelId, record.filePath, record.status, record.totalBytes, record.downloadedBytes, record.etag, record.sha256, record.url, record.destinationPath, record.revision, record.createdAt, record.updatedAt)
         )
     }
 
@@ -263,7 +264,7 @@ class AndroidModelHubStore(context: Context) :
     override fun saveHost(record: ModelHubHostRecord) {
         db.execSQL(
             "INSERT OR REPLACE INTO model_hosts(id, hostId, kind, label, paired, lastSeen) VALUES(?,?,?,?,?,?)",
-            arrayOf(record.id, record.hostId, record.kind, record.label, if (record.paired) 1 else 0, record.lastSeen)
+            arrayOf<Any?>(record.id, record.hostId, record.kind, record.label, if (record.paired) 1 else 0, record.lastSeen)
         )
     }
 
@@ -293,7 +294,7 @@ class AndroidModelHubStore(context: Context) :
     override fun saveCapabilityTest(record: ModelHubCapabilityTestRecord) {
         db.execSQL(
             "INSERT OR REPLACE INTO model_capability_tests(id, modelId, testType, prompt, result, detail, durationMs, createdAt) VALUES(?,?,?,?,?,?,?,?)",
-            arrayOf(record.id, record.modelId, record.testType, record.prompt, record.result, record.detail, record.durationMs, record.createdAt)
+            arrayOf<Any?>(record.id, record.modelId, record.testType, record.prompt, record.result, record.detail, record.durationMs, record.createdAt)
         )
     }
 

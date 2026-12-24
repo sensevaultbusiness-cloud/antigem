@@ -8,13 +8,13 @@ class InstallerStateMachineTest {
 
     @Test
     fun notInstalledGoesToChecking() {
-        assertEquals(CHECKING, advanceInstallerState(InstallerState.NOT_INSTALLED, "CHECKING"))
+        assertEquals(InstallerState.CHECKING, advanceInstallerState(InstallerState.NOT_INSTALLED, "CHECKING"))
     }
 
     @Test
     fun checkingGoesToNeedsAuthOrDownloading() {
-        assertEquals(NEEDS_AUTH, advanceInstallerState(InstallerState.CHECKING, "NEEDS_AUTH"))
-        assertEquals(DOWNLOADING, advanceInstallerState(InstallerState.CHECKING, "DOWNLOADING"))
+        assertEquals(InstallerState.NEEDS_AUTH, advanceInstallerState(InstallerState.CHECKING, "NEEDS_AUTH"))
+        assertEquals(InstallerState.DOWNLOADING, advanceInstallerState(InstallerState.CHECKING, "DOWNLOADING"))
     }
 
     @Test
@@ -24,7 +24,7 @@ class InstallerStateMachineTest {
 
     @Test
     fun terminalFailureStateHasNoTransitions() {
-        assertNull(advanceInstallerState(FAILED, "CHECKING"))
+        assertNull(advanceInstallerState(InstallerState.FAILED, "CHECKING"))
     }
 
     @Test

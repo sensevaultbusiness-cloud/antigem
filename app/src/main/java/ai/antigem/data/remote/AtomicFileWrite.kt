@@ -39,7 +39,7 @@ object AtomicFileWrite {
     }
 
     private fun fsync(path: java.nio.file.Path) {
-        val ch = java.nio.file.FileChannel.open(path)
+        val ch = java.nio.channels.FileChannel.open(path)
         try {
             ch.force(true)
         } finally {

@@ -7,14 +7,14 @@ package ai.antigem.data.hostfit
  * User-selected directories are allowed only if provided; external shared storage is
  * not suitable for executable runtime binaries by default.
  */
-data class StorageDestination(
+data class StorageDestinationInfo(
     val path: String,
     val isAppPrivate: Boolean
 )
 
 object StorageDestination {
-    fun defaultDestination(): StorageDestination =
-        StorageDestination(path = "<persistent app-managed prefix>", isAppPrivate = true)
+    fun defaultDestination(): StorageDestinationInfo =
+        StorageDestinationInfo(path = "<persistent app-managed prefix>", isAppPrivate = true)
 
     fun isSuitableForModelWeights(dir: String?): Boolean {
         if (dir == null) return false

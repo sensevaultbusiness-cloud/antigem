@@ -15,7 +15,7 @@ object LoopbackPortAllocator {
 
     /** Allocates a free loopback port (binds on 127.0.0.1, then releases). */
     fun allocate(): Int {
-        val socket = ServerSocket(0, InetAddress.getByName("127.0.0.1").address)
+        val socket = ServerSocket(0, 0, InetAddress.getByName("127.0.0.1"))
         val port = socket.localPort
         socket.close()
         allocated.add(port)

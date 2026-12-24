@@ -1,4 +1,4 @@
-package ai.antigem.data/installer
+package ai.antigem.data.installer
 
 import java.io.File
 import java.security.MessageDigest
@@ -34,7 +34,9 @@ class FileInstallEngine(private val root: File) : InstallEngine {
                 return rec
             }
             val staged = File(stagingDir, src.name)
-            if (!src.copyTo(staged, overwrite = true)) {
+            try {
+                src.copyTo(staged, overwrite = true)
+            } catch (e: java.io.IOException) {
                 val rec = InstallRecord(packageId, "FAILED", error = "cannot stage file for $packageId")
                 InstallStateStore.save(rec)
                 return rec

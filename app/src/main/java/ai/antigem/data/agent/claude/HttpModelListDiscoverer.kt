@@ -15,7 +15,7 @@ import java.net.URL
 fun parseModelListResponse(raw: String): List<WizardModelDiscovery> {
     val ids = Regex("\"id\"\\s*:\\s*\"([^\"]+)\"").findAll(raw).map { it.groupValues[1] }.toList()
     if (ids.isEmpty()) return emptyList()
-    return ids.map { id -> WizardModelDiscovery(id = id, name = id, available = true) }
+    return ids.map { id -> WizardModelDiscovery(modelId = id, name = id, available = true) }
 }
 
 class HttpModelListDiscoverer(

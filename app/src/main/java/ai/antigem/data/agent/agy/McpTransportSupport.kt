@@ -1,6 +1,6 @@
 package ai.antigem.data.agent.agy
 
-import ai.antigem.data/modelhub.McpTransport
+import ai.antigem.data.modelhub.McpTransport
 import ai.antigem.data.modelhub.UnifiedMcpEntry
 
 /**

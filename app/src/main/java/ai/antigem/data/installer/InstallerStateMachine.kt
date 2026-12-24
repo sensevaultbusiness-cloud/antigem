@@ -12,20 +12,21 @@ enum class InstallerState {
 }
 
 val INSTALLER_TRANSITIONS: Map<InstallerState, Set<InstallerState>> = mapOf(
-    NOT_INSTALLED to setOf(CHECKING),
-    CHECKING to setOf(NEEDS_AUTH, DOWNLOADING),
-    NEEDS_AUTH to setOf(DOWNLOADING),
-    DOWNLOADING to setOf(VERIFYING),
-    VERIFYING to setOf(INSTALLING),
-    INSTALLING to setOf(CONFIGURING),
-    CONFIGURING to setOf(CONNECTING),
-    CONNECTING to setOf(HEALTH_CHECK),
-    HEALTH_CHECK to setOf(INSTALLED)
+    InstallerState.NOT_INSTALLED to setOf(InstallerState.CHECKING),
+    InstallerState.CHECKING to setOf(InstallerState.NEEDS_AUTH, InstallerState.DOWNLOADING),
+    InstallerState.NEEDS_AUTH to setOf(InstallerState.DOWNLOADING),
+    InstallerState.DOWNLOADING to setOf(InstallerState.VERIFYING),
+    InstallerState.VERIFYING to setOf(InstallerState.INSTALLING),
+    InstallerState.INSTALLING to setOf(InstallerState.CONFIGURING),
+    InstallerState.CONFIGURING to setOf(InstallerState.CONNECTING),
+    InstallerState.CONNECTING to setOf(InstallerState.HEALTH_CHECK),
+    InstallerState.HEALTH_CHECK to setOf(InstallerState.INSTALLED)
 )
 
 /** Failure states are terminal: no transition out of them. */
 val TERMINAL_INSTALLER_STATES: Set<InstallerState> = setOf(
-    PAUSED, FAILED, UPDATE_AVAILABLE, UNSUPPORTED_ON_DEVICE, NEEDS_REAUTH, DISABLED
+    InstallerState.PAUSED, InstallerState.FAILED, InstallerState.UPDATE_AVAILABLE,
+    InstallerState.UNSUPPORTED_ON_DEVICE, InstallerState.NEEDS_REAUTH, InstallerState.DISABLED
 )
 
 /** Advance a state via an event name; returns null when the transition is not allowed. */

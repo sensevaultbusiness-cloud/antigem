@@ -21,11 +21,11 @@ abstract class AbstractSourceConnector(
     private val domainCredentials = mutableMapOf<String, SourceCredentials>()
 
     override suspend fun search(
-        query: String? = null,
-        filters: Map<String, Any?> = emptyMap(),
-        sort: String? = null,
-        page: Int = 1,
-        pageSize: Int = 50
+        query: String?,
+        filters: Map<String, Any?>,
+        sort: String?,
+        page: Int,
+        pageSize: Int
     ): List<CanonicalModel> {
         var result = models.filter { m ->
             val q = query?.trim()
