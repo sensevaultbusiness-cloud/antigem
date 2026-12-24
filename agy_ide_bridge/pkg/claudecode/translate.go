@@ -17,6 +17,17 @@ func AnthropicRequestToOpenAIRequest(ar *AnthropicRequest) *OpenAIRequest {
 		Temperature: ar.Temperature,
 		TopP:       ar.TopP,
 	}
+	if len(ar.System) > 0 {
+		var sysText strings.Builder
+		for _, b := range ar.System {
+			if b.Type == "text" {
+				sysText.WriteString(b.Text)
+			}
+		}
+		if sysText.Len() > 0 {
+			out.Messages = append(out.Messages, OpenAIChainMessage{Role: "system", Content: sysText.String()})
+		}
+	}
 	for _, m := range ar.Messages {
 		om := OpenAIChainMessage{Role: m.Role}
 		var parts []OpenAIContentPart
@@ -51,17 +62,6 @@ func AnthropicRequestToOpenAIRequest(ar *AnthropicRequest) *OpenAIRequest {
 			}
 		}
 		out.Messages = append(out.Messages, om)
-	}
-	if len(ar.System) > 0 {
-		var sysText strings.Builder
-		for _, b := range ar.System {
-			if b.Type == "text" {
-				sysText.WriteString(b.Text)
-			}
-		}
-		if sysText.Len() > 0 {
-			out.Messages = append(out.Messages, OpenAIChainMessage{Role: "system", Content: sysText.String()})
-		}
 	}
 	for _, t := range ar.Tools {
 		od := OpenAIToolDefinition{}

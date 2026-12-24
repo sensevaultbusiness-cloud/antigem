@@ -41,7 +41,7 @@ func (m *memoryModelHubService) Search(query string, sources []string, filters m
 }
 
 func (m *memoryModelHubService) ModelDetails(sourceID, repoID string) (*ModelDetails, error) {
-	switch repoID {
+	switch sourceID + "/" + repoID {
 	case "meta-llama/Llama-3.2-3B":
 		return &ModelDetails{ID: repoID, Name: "Llama 3.2 3B", Runtime: "llamacpp", Host: "h1", Revision: "main", Quantization: "", Files: []string{"models/llama-3.2-3b.gguf"}, License: "MIT"}, nil
 	case "Qwen/Qwen2.5-7B":
