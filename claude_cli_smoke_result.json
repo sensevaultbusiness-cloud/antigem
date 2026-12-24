@@ -1,0 +1,10 @@
+{
+  "fixture_origin": "spec_contract_derived",
+  "live_capture": false,
+  "origin_note": "Derived from the spec G-H.2/G-H.10 contract and the claudecode Go codec/adapter unit-test contract; NOT a live Claude Code CLI capture.",
+  "status": "not_run",
+  "smoke": {
+    "status": "not_run",
+    "reason": "Live Claude Code CLI smoke was not executed in this environment; value derived from the spec contract and unit-test contract, not from live CLI capture."
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "fixture_origin": "spec_contract_derived",
+  "live_capture": false,
+  "origin_note": "Derived from the spec G-H.2/G-H.10 contract and the claudecode Go codec/adapter unit-test contract; NOT a live Claude Code CLI capture.",
+  "finish_reason_to_stop_reason": {
+    "stop": "end_turn",
+    "length": "max_tokens",
+    "tool_calls": "tool_use",
+    "content_filter": "end_turn"
+  }
+}

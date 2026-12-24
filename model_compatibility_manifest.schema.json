@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "title": "AntiGem Model Compatibility Manifest",
+  "description": "Versioned compatibility manifest keyed by source_id + repository_id + immutable_revision + artifact_file_set_hash + quantization + runtime_id + runtime_version + adapter_version + template_hash + parser_id (spec G-H.4).",
+  "type": "object",
+  "additionalProperties": {
+    "$ref": "#/definitions/compat_record"
+  },
+  "definitions": {
+    "compat_record": {
+      "type": "object",
+      "required": [
+        "canonical_model_id",
+        "publisher",
+        "immutable_revision",
+        "licence",
+        "artifact_files",
+        "byte_sizes",
+        "shards",
+        "sidecars",
+        "checksums",
+        "architecture",
+        "parameter_count",
+        "tokenizer_id",
+        "context_metadata",
+        "chat_template_id",
+        "chat_template_hash",
+        "source_provenance",
+        "runtime_id",
+        "runtime_version",
+        "adapter_version",
+        "parser_id",
+        "required_flags",
+        "quantization_backend",
+        "host_profile",
+        "memory_requirements",
+        "capabilities",
+        "test_evidence",
+        "timestamps",
+        "claude_code_cli_version",
+        "fixtures",
+        "pass_fail_reasons",
+        "redacted_logs"
+      ],
+      "properties": {
+        "canonical_model_id": {
+          "type": "string"
+        },
+        "publisher": {
+          "type": "string"
+        },
+        "immutable_revision": {
+          "type": "string"
+        },
+        "licence": {
+          "type": "string"
+        },
+        "artifact_files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "byte_sizes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "shards": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "sidecars": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "checksums": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "architecture": {
+          "type": "string"
+        },
+        "parameter_count": {
+          "type": "integer"
+        },
+        "tokenizer_id": {
+          "type": "string"
+        },
+        "context_metadata": {
+          "type": "object"
+        },
+        "chat_template_id": {
+          "type": "string"
+        },
+        "chat_template_hash": {
+          "type": "string"
+        },
+        "source_provenance": {
+          "type": "string"
+        },
+        "runtime_id": {
+          "type": "string"
+        },
+        "runtime_version": {
+          "type": "string"
+        },
+        "adapter_version": {
+          "type": "string"
+        },
+        "parser_id": {
+          "type": "string"
+        },
+        "required_flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "quantization_backend": {
+          "type": "string"
+        },
+        "host_profile": {
+          "type": "object"
+        },
+        "memory_requirements": {
+          "type": "object"
+        },
+        "capabilities": {
+          "type": "object",
+          "required": [
+            "tools",
+            "parallel_tools",
+            "vision",
+            "reasoning",
+            "streaming",
+            "json_schema",
+            "long_context"
+          ],
+          "properties": {
+            "tools": {
+              "type": "boolean"
+            },
+            "parallel_tools": {
+              "type": "boolean"
+            },
+            "vision": {
+              "type": "boolean"
+            },
+            "reasoning": {
+              "type": "boolean"
+            },
+            "streaming": {
+              "type": "boolean"
+            },
+            "json_schema": {
+              "type": "boolean"
+            },
+            "long_context": {
+              "type": "boolean"
+            }
+          }
+        },
+        "test_evidence": {
+          "type": "object"
+        },
+        "timestamps": {
+          "type": "object"
+        },
+        "claude_code_cli_version": {
+          "type": "string"
+        },
+        "fixtures": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "pass_fail_reasons": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "redacted_logs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "DISCOVERED",
+            "DOWNLOADABLE",
+            "DOWNLOADED",
+            "INTEGRITY_VERIFIED",
+            "RUNTIME_LOADABLE",
+            "HARDWARE_FIT",
+            "ANTHROPIC_API_COMPATIBLE",
+            "CLAUDE_CODE_BASIC",
+            "CLAUDE_CODE_AGENT",
+            "CLAUDE_CODE_CERTIFIED",
+            "CHAT_ONLY",
+            "INCOMPATIBLE",
+            "GATED_OR_LICENSE_RESTRICTED"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "fixture_origin": "spec_contract_derived",
+  "live_capture": false,
+  "origin_note": "Derived from the spec G-H.2/G-H.10 contract and the claudecode Go codec/adapter unit-test contract; NOT a live Claude Code CLI capture.",
+  "id": "msg_fixture_text",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-3",
+  "content": [
+    {
+      "type": "text",
+      "text": "Hello from the unit-test contract fixture."
+    }
+  ],
+  "usage": {
+    "input_tokens": 12,
+    "output_tokens": 8,
+    "total_tokens": 20
+  }
+}

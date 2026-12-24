@@ -1,0 +1,33 @@
+{
+  "fixture_origin": "spec_contract_derived",
+  "live_capture": false,
+  "origin_note": "Derived from the spec G-H.2/G-H.10 contract and the claudecode Go codec/adapter unit-test contract; NOT a live Claude Code CLI capture.",
+  "id": "msg_fixture_tool_roundtrip",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-3",
+  "content": [
+    {
+      "type": "tool_use",
+      "id": "toolu_01",
+      "name": "run_tests",
+      "input": {
+        "command": "ls"
+      }
+    },
+    {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01",
+      "content": "file1\nfile2"
+    },
+    {
+      "type": "text",
+      "text": "Tests completed successfully."
+    }
+  ],
+  "usage": {
+    "input_tokens": 25,
+    "output_tokens": 11,
+    "total_tokens": 36
+  }
+}
