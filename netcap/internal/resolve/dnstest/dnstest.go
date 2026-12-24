@@ -28,15 +28,26 @@ type Server struct {
 // Start runs a server until the test ends. names: "api.test" → "127.0.0.1".
 func Start(t testing.TB, names map[string]string) *Server {
 	t.Helper()
-	pc, err := net.ListenPacket("udp", "127.0.0.1:0")
-	if err != nil {
-		t.Fatal(err)
-	}
-	port := pc.LocalAddr().(*net.UDPAddr).Port
-	ln, err := net.Listen("tcp", pc.LocalAddr().String())
-	if err != nil {
+	var pc net.PacketConn
+	var ln net.Listener
+	var port int
+	for try := 0; ; try++ {
+		var err error
+		pc, err = net.ListenPacket("udp", "127.0.0.1:0")
+		if err != nil {
+			t.Fatal(err)
+		}
+		port = pc.LocalAddr().(*net.UDPAddr).Port
+		// the server must answer both on UDP and TCP at one port (a truncated answer is retried over TCP),
+		// so retry the pair when the TCP twin of the ephemeral UDP port is taken (seen on a busy runner)
+		ln, err = net.Listen("tcp", pc.LocalAddr().String())
+		if err == nil {
+			break
+		}
 		pc.Close()
-		t.Fatal(err)
+		if try >= 100 {
+			t.Fatal(err)
+		}
 	}
 	s := &Server{Addr: netip.AddrPortFrom(netip.MustParseAddr("127.0.0.1"), uint16(port)), names: map[string]netip.Addr{}, trunc: map[string]bool{}}
 	for k, v := range names {
