@@ -614,11 +614,11 @@ object LocalEnvironmentManager {
             |esac
             |shift
             |
-            |EXTRA_ARGS=()
+            |CALL_ARGS="$*"
             |if [ ! -t 0 ]; then
             |    INPUT=${'$'}(timeout 0.1 cat 2>/dev/null || true)
             |    if [ -n "${'$'}INPUT" ]; then
-            |        EXTRA_ARGS=(--es text "${'$'}INPUT" --es message "${'$'}INPUT" --es content "${'$'}INPUT")
+            |        set -- --es text "${'$'}INPUT" --es message "${'$'}INPUT" --es content "${'$'}INPUT" "$@"
             |    fi
             |fi
             |
@@ -631,15 +631,14 @@ object LocalEnvironmentManager {
             |    -n "$pkg/ai.antigem.data.receiver.TermuxApiReceiver" \
             |    --es "api_method" "${'$'}METHOD" \
             |    --es "socket_output" "${'$'}TMP_OUT" \
-            |    "${'$'}{EXTRA_ARGS[@]}" \
-            |    "${'$'}@" > /dev/null 2>&1
+            |    "$@" > /dev/null 2>&1
             |
             |# only these answer (BatteryStatus, Clipboard without "set"): the receiver writes the answer to TMP_OUT after am
             |# returns, so it is waited for (up to 5 s); an empty clipboard is an empty file
             |answer=0
             |case "${'$'}METHOD" in
             |    BatteryStatus) answer=1 ;;
-            |    Clipboard) case " ${'$'}* " in *" set "*) ;; *) answer=1 ;; esac ;;
+            |    Clipboard) case " ${'$'}CALL_ARGS " in *" set "*) ;; *) answer=1 ;; esac ;;
             |esac
             |if [ "${'$'}answer" = 1 ]; then
             |    for i in ${'$'}(seq 1 50); do

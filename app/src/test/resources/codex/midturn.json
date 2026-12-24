@@ -1,0 +1,59 @@
+{
+  "thread": "thread_mid",
+  "snapshot_after": 6,
+  "events": [
+    {"method": "turn/started", "params": {"threadId": "thread_mid", "turnId": "turn_m2", "turn": {"id": "turn_m2"}}},
+    {"method": "item/started", "params": {"threadId": "thread_mid", "turnId": "turn_m2", "item": {"id": "item_mtu_2", "type": "userMessage", "content": [{"type": "text", "text": "The hawk came back. Count the birds in the yard again."}]}}},
+    {"method": "item/completed", "params": {"threadId": "thread_mid", "turnId": "turn_m2", "item": {"id": "item_mtu_2", "type": "userMessage", "content": [{"type": "text", "text": "The hawk came back. Count the birds in the yard again."}], "completedAtMs": 1734750004500}}},
+    {"method": "item/started", "params": {"threadId": "thread_mid", "turnId": "turn_m2", "item": {"id": "item_mta_2", "type": "agentMessage"}}},
+    {"method": "item/agentMessage/delta", "params": {"threadId": "thread_mid", "turnId": "turn_m2", "itemId": "item_mta_2", "delta": "Counting the hens first: 6 hens. "}},
+    {"method": "item/agentMessage/delta", "params": {"threadId": "thread_mid", "turnId": "turn_m2", "itemId": "item_mta_2", "delta": "Then the chicks: 18 in total. "}},
+    {"method": "item/agentMessage/delta", "params": {"threadId": "thread_mid", "turnId": "turn_m2", "itemId": "item_mta_2", "delta": "Altogether the yard holds 24 birds."}},
+    {"method": "item/completed", "params": {"threadId": "thread_mid", "turnId": "turn_m2", "item": {"id": "item_mta_2", "type": "agentMessage", "text": "Counting the hens first: 6 hens. Then the chicks: 18 in total. Altogether the yard holds 24 birds."}}},
+    {"method": "turn/completed", "params": {"threadId": "thread_mid", "turnId": "turn_m2", "turn": {"id": "turn_m2", "status": "completed", "startedAt": 1734750000, "completedAt": 1734750012, "durationMs": 12000}}}
+  ],
+  "snapshot": [
+    {
+      "id": "turn_m2",
+      "status": "inProgress",
+      "items": [
+        {"id": "item_mtu_2", "type": "userMessage", "content": [{"type": "text", "text": "The hawk came back. Count the birds in the yard again."}]}
+      ]
+    },
+    {
+      "id": "turn_m1",
+      "status": "completed",
+      "startedAt": 1734740000,
+      "completedAt": 1734740015,
+      "durationMs": 15000,
+      "items": [
+        {"id": "item_mtu_1", "type": "userMessage", "content": [{"type": "text", "text": "How many birds are in the yard?"}]},
+        {"id": "item_mta_1", "type": "agentMessage", "text": "6 hens with 3 chicks each: 18 birds."}
+      ]
+    }
+  ],
+  "final": [
+    {
+      "id": "turn_m2",
+      "status": "completed",
+      "startedAt": 1734750000,
+      "completedAt": 1734750012,
+      "durationMs": 12000,
+      "items": [
+        {"id": "item_mtu_2", "type": "userMessage", "content": [{"type": "text", "text": "The hawk came back. Count the birds in the yard again."}]},
+        {"id": "item_mta_2", "type": "agentMessage", "text": "Counting the hens first: 6 hens. Then the chicks: 18 in total. Altogether the yard holds 24 birds."}
+      ]
+    },
+    {
+      "id": "turn_m1",
+      "status": "completed",
+      "startedAt": 1734740000,
+      "completedAt": 1734740015,
+      "durationMs": 15000,
+      "items": [
+        {"id": "item_mtu_1", "type": "userMessage", "content": [{"type": "text", "text": "How many birds are in the yard?"}]},
+        {"id": "item_mta_1", "type": "agentMessage", "text": "6 hens with 3 chicks each: 18 birds."}
+      ]
+    }
+  ]
+}

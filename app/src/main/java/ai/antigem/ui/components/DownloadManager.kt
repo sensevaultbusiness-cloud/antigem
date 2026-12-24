@@ -79,14 +79,12 @@ object DownloadManager {
         val failed = ArrayList<String>()
         for (f in task.files) {
             val p = File(stageDir, f.filePath.substringAfterLast('/'))
-            if (!p.exists()) {
+            if (!p.exists() || f.sha256 == null) {
                 failed.add(f.filePath)
                 continue
             }
-            if (f.sha256 != null) {
-                val actual = sha256(p)
-                if (actual != f.sha256) failed.add(f.filePath)
-            }
+            val actual = sha256(p)
+            if (actual != f.sha256) failed.add(f.filePath)
         }
         return failed
     }

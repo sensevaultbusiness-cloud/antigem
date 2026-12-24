@@ -2,9 +2,15 @@ package ai.antigem.data.installer
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Before
 import org.junit.Test
 
 class InstallStateStoreTest {
+
+    @Before
+    fun setUp() {
+        InstallStateStore.clear()
+    }
 
     @Test
     fun saveAndGet() {

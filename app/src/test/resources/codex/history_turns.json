@@ -1,0 +1,46 @@
+[
+  {
+    "id": "turn_h4",
+    "status": "completed",
+    "startedAt": 1734700040,
+    "completedAt": 1734700045,
+    "durationMs": 5200,
+    "items": [
+      {"id": "item_htu_4", "type": "userMessage", "content": [{"type": "text", "text": "Summarize what we counted."}]},
+      {"id": "item_hta_4", "type": "agentMessage", "text": "The yard: 18 birds plus 4 visiting rabbits, 22 animals in all."}
+    ]
+  },
+  {
+    "id": "turn_h3",
+    "status": "completed",
+    "startedAt": 1734700025,
+    "completedAt": 1734700033,
+    "durationMs": 3600,
+    "items": [
+      {"id": "item_htu_3", "type": "userMessage", "content": [{"type": "text", "text": "And with the four rabbits visiting?"}]},
+      {"id": "item_hta_3", "type": "agentMessage", "text": "22 animals: 18 birds and 4 rabbits."}
+    ]
+  },
+  {
+    "id": "turn_h2",
+    "status": "completed",
+    "startedAt": 1734700010,
+    "completedAt": 1734700018,
+    "durationMs": 4100,
+    "items": [
+      {"id": "item_htu_2", "type": "userMessage", "content": [{"type": "text", "text": "How many birds was that again?"}]},
+      {"id": "item_hta_2", "type": "agentMessage", "text": "18 birds: 6 hens with 3 chicks each."}
+    ]
+  },
+  {
+    "id": "turn_h1",
+    "status": "completed",
+    "startedAt": 1734700000,
+    "completedAt": 1734700004,
+    "durationMs": 3200,
+    "items": [
+      {"id": "item_htu_1", "type": "userMessage", "content": [{"type": "text", "text":"Our six hens each hatched three chicks. How big is the flock?"}]},
+      {"id": "item_hta_1", "type": "agentMessage", "text": "The flock is 18 birds: 6 hens and 12 chicks."}
+    ]
+  }
+]

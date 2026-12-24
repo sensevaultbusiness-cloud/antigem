@@ -1,0 +1,14 @@
+{"method":"turn/started","params":{"threadId":"thread_review","turnId":"turn_rev","turn":{"id":"turn_rev"}}}
+{"method":"item/started","params":{"threadId":"thread_review","turnId":"turn_rev","item":{"id":"item_rqu","type":"userMessage","content":[{"type":"text","text":"Please double-check my arithmetic in review mode."}]}}}
+{"method":"item/completed","params":{"threadId":"thread_review","turnId":"turn_rev","item":{"id":"item_rqu","type":"userMessage","content":[{"type":"text","text":"Please double-check my arithmetic in review mode."}],"completedAtMs":1734650009500}}}
+{"method":"item/started","params":{"threadId":"thread_review","turnId":"turn_rev","item":{"id":"item_ent","type":"enteredReviewMode","review":"whether 2 + 2 really is 4"}}}
+{"method":"item/completed","params":{"threadId":"thread_review","turnId":"turn_rev","item":{"id":"item_ent","type":"enteredReviewMode","review":"whether 2 + 2 really is 4"}}}
+{"method":"turn/started","params":{"threadId":"thread_review","turnId":"turn_inner","turn":{"id":"turn_inner","rootTurnId":"turn_rev"}}}
+{"method":"item/started","params":{"threadId":"thread_review","turnId":"turn_inner","item":{"id":"item_iqu","type":"userMessage","content":[{"type":"text","text":"What is 2 + 2?"}]}}}
+{"method":"item/completed","params":{"threadId":"thread_review","turnId":"turn_inner","item":{"id":"item_iqu","type":"userMessage","content":[{"type":"text","text":"What is 2 + 2?"}],"completedAtMs":1734650014500}}}
+{"method":"item/started","params":{"threadId":"thread_review","turnId":"turn_inner","item":{"id":"item_ians","type":"agentMessage"}}}
+{"method":"item/agentMessage/delta","params":{"threadId":"thread_review","turnId":"turn_inner","itemId":"item_ians","delta":"Yes, 2 + 2 = 4."}}
+{"method":"item/completed","params":{"threadId":"thread_review","turnId":"turn_inner","item":{"id":"item_ians","type":"agentMessage","text":"Yes, 2 + 2 = 4."}}}
+{"method":"item/started","params":{"threadId":"thread_review","turnId":"turn_rev","item":{"id":"item_exi","type":"exitedReviewMode","review":"Yes, 2 + 2 = 4."}}}
+{"method":"item/completed","params":{"threadId":"thread_review","turnId":"turn_rev","item":{"id":"item_exi","type":"exitedReviewMode","review":"Yes, 2 + 2 = 4."}}}
+{"method":"turn/completed","params":{"threadId":"thread_review","turnId":"turn_rev","turn":{"id":"turn_rev","status":"completed","startedAt":1734650000,"completedAt":1734650022,"durationMs":22000}}}

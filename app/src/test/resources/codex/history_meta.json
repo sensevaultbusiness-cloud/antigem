@@ -1,0 +1,28 @@
+{
+  "turns": {
+    "turn_h1": {
+      "model": "gpt-6-luna",
+      "effort": "medium",
+      "usage": {"input_tokens": 120, "cached_input_tokens": 40, "output_tokens": 45, "cache_write_input_tokens": 0, "total_tokens": 165},
+      "duration_ms": 3200
+    },
+    "turn_h2": {
+      "model": "gpt-5.6-luna",
+      "effort": "medium",
+      "usage": {"input_tokens": 140, "cached_input_tokens": 60, "output_tokens": 38, "cache_write_input_tokens": 0, "total_tokens": 178},
+      "duration_ms": 4100
+    },
+    "turn_h3": {
+      "model": "gpt-6-luna",
+      "effort": "medium",
+      "usage": {"input_tokens": 155, "cached_input_tokens": 70, "output_tokens": 52, "cache_write_input_tokens": 0, "total_tokens": 207},
+      "duration_ms": 3600
+    },
+    "turn_h4": {
+      "model": "gpt-5.6-terra",
+      "effort": "high",
+      "usage": {"input_tokens": 180, "cached_input_tokens": 80, "output_tokens": 61, "cache_write_input_tokens": 0, "total_tokens": 241},
+      "duration_ms": 5200
+    }
+  }
+}

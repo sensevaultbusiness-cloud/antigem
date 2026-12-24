@@ -1,0 +1,29 @@
+{"method":"thread/tokenUsage/updated","params":{"threadId":"thread_switch","turnId":"turn_prev","tokenUsage":{"last":{"totalTokens":180,"inputTokens":140,"outputTokens":40,"cachedInputTokens":0,"cacheWriteInputTokens":0,"reasoningOutputTokens":0},"total":{"totalTokens":1230,"inputTokens":1000,"outputTokens":230,"cachedInputTokens":0,"cacheWriteInputTokens":0,"reasoningOutputTokens":30}}}}
+{"method":"thread/settings/updated","params":{"threadId":"thread_switch","threadSettings":{"model":"gpt-6-luna"}}}
+{"method":"turn/started","params":{"threadId":"thread_switch","turnId":"turn_s1","turn":{"id":"turn_s1"}}}
+{"method":"item/started","params":{"threadId":"thread_switch","turnId":"turn_s1","item":{"id":"item_msu_1","type":"userMessage","content":[{"type":"text","text":"Our six hens each hatched three chicks this spring. How big is the flock now?"}]}}}
+{"method":"item/completed","params":{"threadId":"thread_switch","turnId":"turn_s1","item":{"id":"item_msu_1","type":"userMessage","content":[{"type":"text","text":"Our six hens each hatched three chicks this spring. How big is the flock now?"}],"completedAtMs":1734600019500}}}
+{"method":"item/started","params":{"threadId":"thread_switch","turnId":"turn_s1","item":{"id":"item_msr_1","type":"reasoning"}}}
+{"method":"item/reasoning/summaryPartAdded","params":{"threadId":"thread_switch","turnId":"turn_s1","itemId":"item_msr_1","summaryIndex":0}}
+{"method":"item/reasoning/summaryTextDelta","params":{"threadId":"thread_switch","turnId":"turn_s1","itemId":"item_msr_1","summaryIndex":0,"delta":"Calculating flock size: 6 hens"}}
+{"method":"item/reasoning/summaryTextDelta","params":{"threadId":"thread_switch","turnId":"turn_s1","itemId":"item_msr_1","summaryIndex":0,"delta":", and each hatched 3 chicks."}}
+{"method":"item/completed","params":{"threadId":"thread_switch","turnId":"turn_s1","item":{"id":"item_msr_1","type":"reasoning","summary":["Calculating flock size: 6 hens, and each hatched 3 chicks."]}}}
+{"method":"item/started","params":{"threadId":"thread_switch","turnId":"turn_s1","item":{"id":"item_msa_1","type":"agentMessage"}}}
+{"method":"item/agentMessage/delta","params":{"threadId":"thread_switch","turnId":"turn_s1","itemId":"item_msa_1","delta":"Six hens times three chicks each makes 18, so the flock is now "}}
+{"method":"item/agentMessage/delta","params":{"threadId":"thread_switch","turnId":"turn_s1","itemId":"item_msa_1","delta":"18"}}
+{"method":"item/completed","params":{"threadId":"thread_switch","turnId":"turn_s1","item":{"id":"item_msa_1","type":"agentMessage","text":"Six hens times three chicks each makes 18, so the flock is now 18"}}}
+{"method":"thread/tokenUsage/updated","params":{"threadId":"thread_switch","turnId":"turn_s1","tokenUsage":{"last":{"totalTokens":212,"inputTokens":167,"outputTokens":45,"cachedInputTokens":0,"cacheWriteInputTokens":0,"reasoningOutputTokens":0},"total":{"totalTokens":1442,"inputTokens":1167,"outputTokens":275,"cachedInputTokens":0,"cacheWriteInputTokens":0,"reasoningOutputTokens":40}}}}
+{"method":"turn/completed","params":{"threadId":"thread_switch","turnId":"turn_s1","turn":{"id":"turn_s1","status":"completed","startedAt":1734600000,"completedAt":1734600019,"durationMs":19000}}}
+{"method":"thread/settings/updated","params":{"threadId":"thread_switch","threadSettings":{"model":"gpt-5.6-terra"}}}
+{"method":"turn/started","params":{"threadId":"thread_switch","turnId":"turn_s2","turn":{"id":"turn_s2"}}}
+{"method":"item/started","params":{"threadId":"thread_switch","turnId":"turn_s2","item":{"id":"item_msu_2","type":"userMessage","content":[{"type":"text","text":"And if the four rabbits from next door visit too, how many animals does the yard hold?"}]}}}
+{"method":"item/completed","params":{"threadId":"thread_switch","turnId":"turn_s2","item":{"id":"item_msu_2","type":"userMessage","content":[{"type":"text","text":"And if the four rabbits from next door visit too, how many animals does the yard hold?"}],"completedAtMs":1734600041500}}}
+{"method":"item/started","params":{"threadId":"thread_switch","turnId":"turn_s2","item":{"id":"item_msr_2","type":"reasoning"}}}
+{"method":"item/reasoning/summaryPartAdded","params":{"threadId":"thread_switch","turnId":"turn_s2","itemId":"item_msr_2","summaryIndex":0}}
+{"method":"item/reasoning/summaryTextDelta","params":{"threadId":"thread_switch","turnId":"turn_s2","itemId":"item_msr_2","summaryIndex":0,"delta":"Calculating final quantities: 18 birds plus 4 rabbits."}}
+{"method":"item/completed","params":{"threadId":"thread_switch","turnId":"turn_s2","item":{"id":"item_msr_2","type":"reasoning","summary":["Calculating final quantities: 18 birds plus 4 rabbits."]}}}
+{"method":"item/started","params":{"threadId":"thread_switch","turnId":"turn_s2","item":{"id":"item_msa_2","type":"agentMessage"}}}
+{"method":"item/agentMessage/delta","params":{"threadId":"thread_switch","turnId":"turn_s2","itemId":"item_msa_2","delta":"With the rabbits visiting, the yard holds 22 animals in total."}}
+{"method":"item/completed","params":{"threadId":"thread_switch","turnId":"turn_s2","item":{"id":"item_msa_2","type":"agentMessage","text":"With the rabbits visiting, the yard holds 22 animals in total."}}}
+{"method":"thread/tokenUsage/updated","params":{"threadId":"thread_switch","turnId":"turn_s2","tokenUsage":{"last":{"totalTokens":295,"inputTokens":240,"outputTokens":55,"cachedInputTokens":0,"cacheWriteInputTokens":0,"reasoningOutputTokens":0},"total":{"totalTokens":1737,"inputTokens":1407,"outputTokens":330,"cachedInputTokens":0,"cacheWriteInputTokens":0,"reasoningOutputTokens":45}}}}
+{"method":"turn/completed","params":{"threadId":"thread_switch","turnId":"turn_s2","turn":{"id":"turn_s2","status":"completed","startedAt":1734600035,"completedAt":1734600041,"durationMs":6000}}}
