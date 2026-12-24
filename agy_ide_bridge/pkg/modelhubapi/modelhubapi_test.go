@@ -1,6 +1,7 @@
 package modelhubapi
 
 import (
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -106,9 +107,11 @@ func TestAuthDoesNotEchoToken(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer resp.Body.Close()
-	buf := new(strings.Builder)
-	_, _ = buf.ReadFrom(resp.Body)
-	if strings.Contains(buf.String(), "SUPERSECRET") {
+	respBody, err2 := io.ReadAll(resp.Body)
+	if err2 != nil {
+		t.Fatal(err2)
+	}
+	if strings.Contains(string(respBody), "SUPERSECRET") {
 		t.Error("auth response must not echo the token")
 	}
 }

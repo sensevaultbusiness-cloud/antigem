@@ -74,7 +74,7 @@ var handlers = map[string]func(map[string]string) (string, error){
 }
 
 func projectDetect(args map[string]string) (string, error) {
-	dir, err := requireWorkspace(args, "project")
+	dir, err := requireWorkspace("")
 	if err != nil {
 		return "", err
 	}
@@ -92,7 +92,7 @@ func projectDetect(args map[string]string) (string, error) {
 }
 
 func projectScan(args map[string]string) (string, error) {
-	dir, err := requireWorkspace(args, "project")
+	dir, err := requireWorkspace("")
 	if err != nil {
 		return "", err
 	}
@@ -147,7 +147,7 @@ func itoa(v int) string {
 }
 
 func dependencyAudit(args map[string]string) (string, error) {
-	dir, err := requireWorkspace(args, "project")
+	dir, err := requireWorkspace("")
 	if err != nil {
 		return "", err
 	}
@@ -169,7 +169,7 @@ func dependencyAudit(args map[string]string) (string, error) {
 }
 
 func runLint(args map[string]string) (string, error) {
-	dir, err := requireWorkspace(args, "project")
+	dir, err := requireWorkspace("")
 	if err != nil {
 		return "", err
 	}
@@ -177,7 +177,7 @@ func runLint(args map[string]string) (string, error) {
 }
 
 func runUnitTests(args map[string]string) (string, error) {
-	dir, err := requireWorkspace(args, "project")
+	dir, err := requireWorkspace("")
 	if err != nil {
 		return "", err
 	}
@@ -185,7 +185,7 @@ func runUnitTests(args map[string]string) (string, error) {
 }
 
 func buildAndroidDebug(args map[string]string) (string, error) {
-	dir, err := requireWorkspace(args, "project")
+	dir, err := requireWorkspace("")
 	if err != nil {
 		return "", err
 	}
@@ -193,7 +193,7 @@ func buildAndroidDebug(args map[string]string) (string, error) {
 }
 
 func buildAndroidRelease(args map[string]string) (string, error) {
-	dir, err := requireWorkspace(args, "project")
+	dir, err := requireWorkspace("")
 	if err != nil {
 		return "", err
 	}
@@ -201,7 +201,7 @@ func buildAndroidRelease(args map[string]string) (string, error) {
 }
 
 func buildWeb(args map[string]string) (string, error) {
-	dir, err := requireWorkspace(args, "project")
+	dir, err := requireWorkspace("")
 	if err != nil {
 		return "", err
 	}
@@ -212,7 +212,7 @@ func buildWeb(args map[string]string) (string, error) {
 }
 
 func buildFlutter(args map[string]string) (string, error) {
-	dir, err := requireWorkspace(args, "project")
+	dir, err := requireWorkspace("")
 	if err != nil {
 		return "", err
 	}
@@ -220,7 +220,7 @@ func buildFlutter(args map[string]string) (string, error) {
 }
 
 func buildReactNative(args map[string]string) (string, error) {
-	dir, err := requireWorkspace(args, "project")
+	dir, err := requireWorkspace("")
 	if err != nil {
 		return "", err
 	}

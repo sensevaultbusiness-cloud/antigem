@@ -193,7 +193,7 @@ func TestTemplateRegistry(t *testing.T) {
 	if err := r.RegisterTemplate("m1", tr); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := r.RegisterTemplate("", tr); err == nil {
+	if err := r.RegisterTemplate("", tr); err == nil {
 		t.Fatal("expected error for empty model id")
 	}
 	got, err := r.LookupTemplate("m1")

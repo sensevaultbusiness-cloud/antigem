@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"net"
 	"strconv"
+	"strings"
 )
 
 // ClaudeCodeSession holds per-session environment, an ephemeral auth token,
@@ -74,13 +75,13 @@ func IsLoopbackBind(url string) bool {
 
 // hostFromURL extracts the host from a URL or host:port string.
 func hostFromURL(s string) string {
-	if i := indexByte(s, "://"); i >= 0 {
+	if i := strings.Index(s, "://"); i >= 0 {
 		s = s[i+3:]
 	}
-	if i := indexByte(s, '/'); i >= 0 {
+	if i := strings.Index(s, '/'); i >= 0 {
 		s = s[:i]
 	}
-	if i := indexByte(s, ':'); i >= 0 {
+	if i := strings.Index(s, ':'); i >= 0 {
 		s = s[:i]
 	}
 	return s

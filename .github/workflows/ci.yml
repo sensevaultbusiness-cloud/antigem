@@ -31,6 +31,7 @@ jobs:
         with:
           api-level: 37
           ndk-version: 27.1.12297006
+          packages: platforms;android-37.0,build-tools;37.0.0
       # Release signing is env-driven (app/build.gradle.kts reads
       # ANTIGEM_KEYSTORE / ANTIGEM_KEYSTORE_PASSWORD / ANTIGEM_KEY_ALIAS /
       # ANTIGEM_KEY_PASSWORD). CI generates a throwaway keystore so no
