@@ -92,7 +92,7 @@ val isBetaBuild = appRelease.isBeta
 
 // The IDE bridge (Go) reports the same version as the app: its build embeds a copy of version.json, refreshed here on
 // every Gradle build so the two can never differ and nobody has to remember it (it picks the newer release the same way).
-val syncBridgeVersion by tasks.registering(Copy::class) {
+val syncBridgeVersion = tasks.register<Copy>("syncBridgeVersion") {
     from(versionFile)
     into(rootProject.file("agy_ide_bridge/pkg/buildinfo"))
 }
@@ -184,9 +184,9 @@ android {
     }
 
     // the glibc runtime of this build's CPU (assets/glibc-min-<abi>.tar.xz)
-    sourceSets.getByName("main").assets.srcDir("src/abi/$targetAbi/assets")
+    sourceSets.getByName("main").assets.directories += "src/abi/$targetAbi/assets"
     // a beta release is "AntiGem Beta" on the home screen (src/beta/res); debug builds stay "AntiGem Dev"
-    if (isBetaBuild) sourceSets.getByName("release").res.srcDir("src/beta/res")
+    if (isBetaBuild) sourceSets.getByName("release").res.directories += "src/beta/res"
 
     signingConfigs {
         create("release") {
@@ -194,11 +194,10 @@ android {
             // ANTIGEM_KEY_ALIAS / ANTIGEM_KEY_PASSWORD override the local dev
             // keystore (release.jks, dev-only defaults). Never hardcode real
             // production credentials here.
-            val env = System.getenv
-            storeFile = file(env("ANTIGEM_KEYSTORE") ?: "release.jks")
-            storePassword = env("ANTIGEM_KEYSTORE_PASSWORD") ?: "123456"
-            keyAlias = env("ANTIGEM_KEY_ALIAS") ?: "antigem"
-            keyPassword = env("ANTIGEM_KEY_PASSWORD") ?: "123456"
+            storeFile = file(System.getenv("ANTIGEM_KEYSTORE") ?: "release.jks")
+            storePassword = System.getenv("ANTIGEM_KEYSTORE_PASSWORD") ?: "123456"
+            keyAlias = System.getenv("ANTIGEM_KEY_ALIAS") ?: "antigem"
+            keyPassword = System.getenv("ANTIGEM_KEY_PASSWORD") ?: "123456"
         }
     }
 
@@ -562,29 +561,29 @@ tasks.named("preBuild") {
 // Bundle built-in extensions. The app-owned runtime lives in src/main/assets/browser-runtime.
 // google-flow is no longer shipped: phones that already have it keep their copy (copyAssets never deletes), new
 // installs don't get it. Its source stays in extensions/ for the runtime tests.
-val bundleBrowserExtensions by tasks.registering(Sync::class) {
+val bundleBrowserExtensions = tasks.register<Sync>("bundleBrowserExtensions") {
     from(rootProject.file("extensions")) {
         exclude("**/test/**", "**/node_modules/**", "**/.storage/**", "**/.antigem-state/**", "google-flow/**")
     }
     into(layout.buildDirectory.dir("generated/browserExtensionAssets/browser-extensions"))
 }
-android.sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/browserExtensionAssets").get().asFile)
+android.sourceSets.getByName("main").assets.directories += layout.buildDirectory.dir("generated/browserExtensionAssets").get().asFile.absolutePath
 tasks.named("preBuild").configure { dependsOn(bundleBrowserExtensions) }
 
 // Documentation is served by the developer MCP; models do not need the app source tree.
-val bundleExtensionDocs by tasks.registering(Sync::class) {
+val bundleExtensionDocs = tasks.register<Sync>("bundleExtensionDocs") {
     from(rootProject.file("extension_docs"))
     into(layout.buildDirectory.dir("generated/extensionDocAssets/extension-docs"))
 }
-android.sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/extensionDocAssets").get().asFile)
+android.sourceSets.getByName("main").assets.directories += layout.buildDirectory.dir("generated/extensionDocAssets").get().asFile.absolutePath
 tasks.named("preBuild").configure { dependsOn(bundleExtensionDocs) }
 
 // The mini app guide: served by the Mini App Developer MCP (miniapp_guide) and copied to ~/mini-apps/docs on the phone.
-val bundleMiniAppDocs by tasks.registering(Sync::class) {
+val bundleMiniAppDocs = tasks.register<Sync>("bundleMiniAppDocs") {
     from(rootProject.file("mini_app_docs"))
     into(layout.buildDirectory.dir("generated/miniAppDocAssets/mini-app-docs"))
 }
-android.sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/miniAppDocAssets").get().asFile)
+android.sourceSets.getByName("main").assets.directories += layout.buildDirectory.dir("generated/miniAppDocAssets").get().asFile.absolutePath
 tasks.named("preBuild").configure { dependsOn(bundleMiniAppDocs) }
 
 /**
