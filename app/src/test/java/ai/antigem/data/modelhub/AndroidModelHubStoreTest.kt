@@ -11,8 +11,8 @@ class AndroidModelHubStoreTest {
         assertEquals(9, MODEL_HUB_SCHEMA_V1.size)
         for (t in modelHubTableNames()) {
             assertTrue(
-                MODEL_HUB_SCHEMA_V1.any { it.contains("CREATE TABLE IF NOT EXISTS $t") },
-                "missing schema statement for table $t"
+                "missing schema statement for table $t",
+                MODEL_HUB_SCHEMA_V1.any { it.contains("CREATE TABLE IF NOT EXISTS $t") }
             )
         }
     }

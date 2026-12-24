@@ -13,7 +13,7 @@ data class ProviderHubRequest(
     val name: String,
     val baseUrl: String?,
     val apiKey: String?,
-    val model: String?,
+    val model: String? = null,
     val organization: String? = null,
     val headers: Map<String, String> = emptyMap()
 )

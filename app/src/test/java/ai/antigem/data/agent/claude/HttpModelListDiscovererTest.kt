@@ -11,8 +11,8 @@ class HttpModelListDiscovererTest {
         val raw = """[{"id":"m1","name":"Model One"},{"id":"m2","name":"Model Two"}]"""
         val models = parseModelListResponse(raw)
         assertEquals(2, models.size)
-        assertEquals("m1", models[0].id)
-        assertEquals("m2", models[1].id)
+        assertEquals("m1", models[0].modelId)
+        assertEquals("m2", models[1].modelId)
         assertTrue(models.all { it.available })
     }
 

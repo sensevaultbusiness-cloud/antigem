@@ -40,7 +40,7 @@ class ArtifactSafetyTest {
     @Test
     fun checksumVerification() {
         assertNull(ArtifactSafety.verifyChecksum(null, "abc"))
-        assertTrue(ArtifactSafety.verifyChecksum("ABC", "abc"))
-        assertFalse(ArtifactSafety.verifyChecksum("ABC", "xyz"))
+        assertTrue(ArtifactSafety.verifyChecksum("ABC", "abc")!!)
+        assertFalse(ArtifactSafety.verifyChecksum("ABC", "xyz")!!)
     }
 }

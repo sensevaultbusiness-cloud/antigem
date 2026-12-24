@@ -43,7 +43,7 @@ class LocalAiHubScreensModelTest {
             ModelInstallState.REMOVED
         )
         states.forEach { s ->
-            assertEquals(AddToClaudeCodeAction.DISABLED, claudeCodeAddAction(s), "state $s should be DISABLED")
+            assertEquals("state $s should be DISABLED", AddToClaudeCodeAction.DISABLED, claudeCodeAddAction(s))
         }
     }
 
@@ -61,7 +61,7 @@ class LocalAiHubScreensModelTest {
     fun tabIdsMapToNewScreenFunctions() {
         val newScreenTabIds = listOf("discover", "installed", "running", "downloads", "runtimes", "hosts", "sources", "litert")
         newScreenTabIds.forEach { id ->
-            assertTrue(LOCAL_AI_HUB_TABS.any { it.id == id }, "tab id $id missing")
+            assertTrue("tab id $id missing", LOCAL_AI_HUB_TABS.any { it.id == id })
         }
     }
 

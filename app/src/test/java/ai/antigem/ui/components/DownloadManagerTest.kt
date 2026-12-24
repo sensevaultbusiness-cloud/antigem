@@ -29,7 +29,7 @@ class DownloadManagerTest {
         assertTrue(File(stageDir, "a.txt").exists())
         val f = File(stageDir, "a.txt")
         val good = DownloadManager.DownloadTask("pkg", listOf(DownloadManager.DownloadFile("a.txt", sha256(f))))
-        assertEquals(emptyList(), DownloadManager.verifyDigests(good, stageDir))
+        assertEquals(emptyList<String>(), DownloadManager.verifyDigests(good, stageDir))
         val bad = DownloadManager.DownloadTask("pkg", listOf(DownloadManager.DownloadFile("a.txt", "deadbeef")))
         assertEquals(listOf("a.txt"), DownloadManager.verifyDigests(bad, stageDir))
     }

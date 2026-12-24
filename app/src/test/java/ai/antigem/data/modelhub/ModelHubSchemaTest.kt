@@ -34,7 +34,7 @@ class ModelHubSchemaTest {
         assertEquals(modelHubTableNames().size, MODEL_HUB_SCHEMA_V1.size)
         MODEL_HUB_SCHEMA_V1.forEachIndexed { i, sql ->
             val table = modelHubTableNames()[i]
-            assertTrue(sql.startsWith("CREATE TABLE IF NOT EXISTS $table"), "statement $i does not create $table: $sql")
+            assertTrue("statement $i does not create $table: $sql", sql.startsWith("CREATE TABLE IF NOT EXISTS $table"))
         }
     }
 }
