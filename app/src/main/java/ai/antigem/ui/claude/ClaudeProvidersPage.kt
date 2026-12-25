@@ -590,35 +590,47 @@ private fun ProviderEditor(
                                 return@TextButton
                             }
                             // Feature A wiring: new providers go through the Provider Hub
-                            // flow (validate -> map -> model discovery -> connection
-                            // test -> save & activate); failures surface in `error`.
-                            val p2: ClaudeProvider
+                            // flow (validate -> map -> live model discovery -> minimal-request
+                            // connection probe -> save & activate); failures surface in `error`.
+                            // The flow performs network I/O, so it runs off the main thread and
+                            // posts its result back to it.
                             if (isNew) {
                                 val request = providerHubRequestFromClaudeProvider(
                                     p,
                                     model = models.firstOrNull()?.id ?: newModel.trim()
                                 )
-                                val flow = runProviderHubFlow(request)
-                                if (flow == null) {
-                                    error = "Provider Hub flow failed: validation, discovery or connection test"
-                                    return@TextButton
-                                }
-                                p2 = flow.copy(
-                                    models = p.models,
-                                    models_url = p.models_url,
-                                    small_model = p.small_model,
-                                    headers = p.headers,
-                                    extra_env = p.extra_env,
-                                    default_context = p.default_context,
-                                    default_max_output = p.default_max_output,
-                                    timeout_sec = p.timeout_sec,
-                                    thinking_budget = p.thinking_budget,
-                                    max_retries = p.max_retries,
-                                    disable_betas = p.disable_betas
-                                )
-                            } else {
-                                p2 = p
+                                saving = true
+                                error = null
+                                Thread {
+                                    val flow = runProviderHubFlow(request)
+                                    android.os.Handler(android.os.Looper.getMainLooper()).post {
+                                        if (flow == null) {
+                                            saving = false
+                                            error = "Provider Hub flow failed: validation, discovery or connection test"
+                                            return@post
+                                        }
+                                        val p2 = flow.copy(
+                                            models = p.models,
+                                            models_url = p.models_url,
+                                            small_model = p.small_model,
+                                            headers = p.headers,
+                                            extra_env = p.extra_env,
+                                            default_context = p.default_context,
+                                            default_max_output = p.default_max_output,
+                                            timeout_sec = p.timeout_sec,
+                                            thinking_budget = p.thinking_budget,
+                                            max_retries = p.max_retries,
+                                            disable_betas = p.disable_betas
+                                        )
+                                        onSave(p2) { e ->
+                                            saving = false
+                                            error = e
+                                        }
+                                    }
+                                }.start()
+                                return@TextButton
                             }
+                            val p2 = p
                             saving = true
                             error = null
                             onSave(p2) { e ->

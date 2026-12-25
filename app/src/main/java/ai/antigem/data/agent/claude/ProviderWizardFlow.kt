@@ -27,6 +27,7 @@ data class WizardModelDiscovery(
     val available: Boolean
 )
 
+/** Manual-entry suggestions when a provider has no model-list endpoint (spec Feature A.1.5 fallback). */
 val WIZARD_DISCOVERED_MODELS: List<WizardModelDiscovery> = listOf(
     WizardModelDiscovery("claude-sonnet-4", "Claude Sonnet 4", true),
     WizardModelDiscovery("gpt-4o", "GPT-4o", true),
@@ -34,11 +35,19 @@ val WIZARD_DISCOVERED_MODELS: List<WizardModelDiscovery> = listOf(
     WizardModelDiscovery("my-model", "my-model (custom)", true)
 )
 
-/** Test connection: a provider is reachable when it has a base URL and, for preset-based (no key) providers, no key is required. */
-fun testProviderConnection(provider: ClaudeProvider): Boolean {
+/**
+ * Test connection (spec Feature A.1.6): a minimal safe request to the provider's model-list
+ * endpoint — never a chat completion, and the key is only sent to the provider's own host.
+ * [prober] is injectable so tests verify the validation and the probe separately; production
+ * uses [probeProviderEndpoint].
+ */
+fun testProviderConnection(
+    provider: ClaudeProvider,
+    prober: (ClaudeProvider) -> Boolean = ::probeProviderEndpoint
+): Boolean {
     if (provider.base_url.isBlank()) return false
     if (provider.api_key == null && provider.auth_mode == "bearer") return false
-    return true
+    return prober(provider)
 }
 
 /** Build a request from a wizard choice set (preset or custom) and map it to a [ClaudeProvider]. */

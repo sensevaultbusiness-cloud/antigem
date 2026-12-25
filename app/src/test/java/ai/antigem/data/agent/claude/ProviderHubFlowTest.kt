@@ -9,6 +9,7 @@ class ProviderHubFlowTest {
 
     @Test
     fun flowRegistersAndActivatesProviderWithExplicitModel() {
+        LocalProviderRegistry.detach()
         val r = ProviderHubRequest(
             agentRoute = "claude",
             apiCompatibility = "custom",
@@ -18,10 +19,11 @@ class ProviderHubFlowTest {
             apiKey = "k",
             model = "m1"
         )
-        val p = runProviderHubFlow(r)
+        val p = runProviderHubFlow(r, discoverer = ManualModelDiscoverer, connectionChecker = { true })
         assertNotNull(p)
         assertEquals("FlowProv", p!!.name)
         assertNotNull(LocalProviderRegistry.get("FlowProv"))
+        assertNotNull(LocalProviderRegistry.active())
     }
 
     @Test
@@ -49,6 +51,47 @@ class ProviderHubFlowTest {
             apiKey = null
         )
         assertNull(runProviderHubFlow(r))
+    }
+
+    @Test
+    fun flowRejectsProviderWhenConnectionTestFails() {
+        LocalProviderRegistry.detach()
+        val r = ProviderHubRequest(
+            agentRoute = "claude",
+            apiCompatibility = "custom",
+            presetId = null,
+            name = "Unreachable",
+            baseUrl = "https://unreachable.example.com/v1",
+            apiKey = "k",
+            model = "m1"
+        )
+        assertNull(runProviderHubFlow(r, discoverer = ManualModelDiscoverer, connectionChecker = { false }))
+        assertNull(LocalProviderRegistry.get("Unreachable"))
+    }
+
+    @Test
+    fun flowUsesLiveDiscoveryWhenTheEndpointAnswers() {
+        LocalProviderRegistry.detach()
+        // a fake transport answering like a real model-list endpoint (spec Feature A.1.5)
+        val discoverer = HttpModelListDiscoverer(
+            url = "https://api.example.com/v1/models",
+            apiKey = "k",
+            transport = object : ai.antigem.data.modelhub.HttpTransport {
+                override fun execute(request: ai.antigem.data.modelhub.HttpExchange) =
+                    ai.antigem.data.modelhub.HttpExchangeResult(200, emptyMap(), "[{\"id\":\"live-model-1\"},{\"id\":\"live-model-2\"}]")
+            }
+        )
+        val r = ProviderHubRequest(
+            agentRoute = "claude",
+            apiCompatibility = "openai_chat",
+            presetId = "openai_chat",
+            name = "LiveProv",
+            baseUrl = "https://api.example.com/v1",
+            apiKey = "k"
+        )
+        val p = runProviderHubFlow(r, discoverer = discoverer, connectionChecker = { true })
+        assertNotNull("the flow completes when live discovery answers and the probe passes", p)
+        assertNotNull(LocalProviderRegistry.get("LiveProv"))
     }
 
     @Test

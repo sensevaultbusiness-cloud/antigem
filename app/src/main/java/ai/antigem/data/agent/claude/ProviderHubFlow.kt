@@ -24,20 +24,32 @@ fun discoverModels(provider: ClaudeProvider, discoverer: ModelDiscoverer): List<
 }
 
 /**
+ * The production discoverer for a request (spec Feature A.1.5): live discovery from the
+ * provider's model-list endpoint whenever an endpoint is configured.
+ */
+fun defaultModelDiscoverer(request: ProviderHubRequest): ModelDiscoverer {
+    val base = request.baseUrl?.takeIf { it.isNotBlank() } ?: return ManualModelDiscoverer
+    return HttpModelListDiscoverer(modelListUrlFor(base), request.apiKey)
+}
+
+/**
  * Runs the full Provider Hub flow: validate + map the request, resolve a
  * model (explicit model id, else first available discovered model),
  * require a passing connection test, then save & activate.
  * Returns null when any step fails (no registration side effects).
+ * [discoverer] and [connectionChecker] are injectable for tests; production
+ * defaults are live HTTP ([defaultModelDiscoverer], [probeProviderEndpoint]).
  */
 fun runProviderHubFlow(
     request: ProviderHubRequest,
-    discoverer: ModelDiscoverer = ManualModelDiscoverer
+    discoverer: ModelDiscoverer = defaultModelDiscoverer(request),
+    connectionChecker: (ClaudeProvider) -> Boolean = ::probeProviderEndpoint
 ): ClaudeProvider? {
     val p = providerFromProviderHubRequest(request) ?: return null
     val discovered = discoverModels(p, discoverer)
     val modelId = request.model?.takeIf { it.isNotBlank() } ?: discovered.firstOrNull { it.available }?.modelId
     if (modelId == null) return null
-    if (!testProviderConnection(p)) return null
+    if (!connectionChecker(p)) return null
     saveAndActivate(p)
     return p
 }

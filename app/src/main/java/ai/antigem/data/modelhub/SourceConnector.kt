@@ -31,6 +31,10 @@ interface ModelSourceConnector {
     suspend fun enable()
     suspend fun disable()
     suspend fun auth(credentials: SourceCredentials)
+
+    /** The artifact's download URL at download time (spec §5.2: never permanently cached); null when the
+     * source does not resolve URLs (its limitation is in the connector's lastError). */
+    fun downloadUrl(repoId: String, filePath: String, revision: String?): String? = null
 }
 
 data class SourceCredentials(

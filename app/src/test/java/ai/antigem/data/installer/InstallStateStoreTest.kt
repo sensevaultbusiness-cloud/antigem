@@ -1,15 +1,17 @@
 package ai.antigem.data.installer
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
+import java.io.File
 
 class InstallStateStoreTest {
 
     @Before
     fun setUp() {
-        InstallStateStore.clear()
+        InstallStateStore.detach()
     }
 
     @Test
@@ -40,5 +42,22 @@ class InstallStateStoreTest {
         assertNull(InstallStateStore.get("pkg-3"))
         InstallStateStore.restore(snap)
         assertEquals("/data/pkg-3", InstallStateStore.get("pkg-3")?.finalPath)
+    }
+
+    @Test
+    fun recordsPersistAcrossReattach() {
+        val f = File.createTempFile("install-state", ".json")
+        InstallStateStore.attach(f)
+        InstallStateStore.save(InstallRecord("pkg-4", "INSTALLED", finalPath = "/data/pkg-4"))
+        // simulate an app restart: reattaching loads the persisted manifest (spec Feature B §4.3)
+        InstallStateStore.attach(f)
+        val rec = InstallStateStore.get("pkg-4")
+        assertNotNull(rec)
+        assertEquals("INSTALLED", rec!!.status)
+        assertEquals("/data/pkg-4", rec.finalPath)
+        // removal persists too
+        InstallStateStore.remove("pkg-4")
+        InstallStateStore.attach(f)
+        assertNull(InstallStateStore.get("pkg-4"))
     }
 }

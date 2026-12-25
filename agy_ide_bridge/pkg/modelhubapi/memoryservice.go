@@ -1,9 +1,7 @@
 package modelhubapi
 
-// MemoryModelHubService is an in-memory ModelHubService seeded with the
-// static connector data from the Kotlin source connectors
-// (app/src/main/java/ai/antigem/data/modelhub/SourceConnectorImpls.kt).
-// It backs the /api/modelhub/* routes when no real backend is attached.
+// MemoryModelHubService is the in-memory ModelHubService used as the API layer's test double
+// (modelhubapi_test.go); the bridge registers the real backend, NewRealService, in main.go.
 
 type memoryModelHubService struct{}
 

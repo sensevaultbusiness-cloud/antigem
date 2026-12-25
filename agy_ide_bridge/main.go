@@ -589,7 +589,9 @@ func main() {
 	mux.HandleFunc("/api/models", h.ModelsHandler)
 	mux.HandleFunc("/api/models/refresh", h.ModelsHandler)
 	// /api/modelhub/* (spec §12 Go bridge API contract)
-	modelhubapi.Register(mux, modelhubapi.NewMemoryService())
+	// the real service: live official-API sources, resumable verified downloads and persisted
+	// state under <home>/modelhub (the memory service stays as a test double for the API layer)
+	modelhubapi.Register(mux, modelhubapi.NewRealService(cfg.HomeDir, nil))
 	mux.HandleFunc("/api/quotas", h.QuotasHandler)
 	mux.HandleFunc("/api/quotas/refresh", h.QuotasHandler)
 	mux.HandleFunc("/api/instances", h.InstancesHandler)
