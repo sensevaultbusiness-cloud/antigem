@@ -7,8 +7,13 @@ import org.junit.Test
 class RuntimeAdapterRegistryTest {
 
     @Test
-    fun sevenRuntimeAdapters() {
-        assertEquals(7, ALL_RUNTIME_ADAPTERS.size)
+    fun allRuntimeAdapters() {
+        assertEquals(9, ALL_RUNTIME_ADAPTERS.size)
+    }
+
+    @Test
+    fun allRuntimeAdaptersComeFromTheCatalog() {
+        assertEquals(RUNTIME_CATALOG.map { it.id }.toSet(), ALL_RUNTIME_ADAPTERS.map { it.id }.toSet())
     }
 
     @Test

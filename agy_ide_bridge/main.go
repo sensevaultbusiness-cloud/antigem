@@ -24,6 +24,7 @@ import (
 	// Let's Encrypt roots for Android 7.0 (its system store has none); see pkg/androidcerts
 	_ "gemini-server/pkg/androidcerts"
 	"gemini-server/pkg/attention"
+	"gemini-server/pkg/buildtest"
 	"gemini-server/pkg/checkpoint"
 	"gemini-server/pkg/claude"
 	"gemini-server/pkg/codex"
@@ -424,6 +425,9 @@ func main() {
 		}
 	}
 
+	// Build & Test tools: run only inside the selected project workspace
+	buildtest.SetWorkspaceRoot(cfg.WorkspaceDir)
+
 	mux := http.NewServeMux()
 
 	// Claude Code CLI sessions (process manager + NDJSON WebSocket relay); off with --no-claude
@@ -437,6 +441,20 @@ func main() {
 	} else {
 		claudeMgr = claude.NewManager(cfg.HomeDir, cfg.WorkspaceDir, customClaudeBin)
 		mux.Handle("/api/claude/", claudeMgr)
+	}
+
+	// Claude Code compatibility proxy (spec G-H.1/G-H.2): per-session loopback
+	// translation of Anthropic Messages to OpenAI-dialect providers. The routes are
+	// token-addressed and list no secrets; the per-session listeners live on their
+	// own loopback ports (pkg/claude/compat.go).
+	if claudeMgr != nil {
+		mux.Handle("/api/claudecode/", claudeMgr.CompatHandler())
+	} else {
+		mux.HandleFunc("/api/claudecode/", func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusServiceUnavailable)
+			_, _ = w.Write([]byte(`{"success":false,"disabled":true,"error":"Claude Code is turned off in the app"}`))
+		})
 	}
 
 	// OpenCode: one `opencode serve` for all its chats, relayed under /api/opencode/x/; off with --no-opencode
@@ -592,6 +610,8 @@ func main() {
 	// the real service: live official-API sources, resumable verified downloads and persisted
 	// state under <home>/modelhub (the memory service stays as a test double for the API layer)
 	modelhubapi.Register(mux, modelhubapi.NewRealService(cfg.HomeDir, nil))
+	// the first-party Build & Test MCP (spec Feature D): tools/list and tools/call
+	buildtest.RegisterMCP(mux, "/api/mcp/build-test")
 	mux.HandleFunc("/api/quotas", h.QuotasHandler)
 	mux.HandleFunc("/api/quotas/refresh", h.QuotasHandler)
 	mux.HandleFunc("/api/instances", h.InstancesHandler)

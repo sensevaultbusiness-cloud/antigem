@@ -473,6 +473,9 @@ fun LocalAgentSettingsScreen() {
             LocalChatSettingsPanel(prefs, model = null)
         }
         LocalModelsPage(onModelsChanged = { ai.antigem.ui.chat.ChatViewModelHolder.peek()?.localBackend?.refreshModels() })
+        // the Local AI Hub (spec §11): discover/download/install models across the
+        // catalog sources, wired to the persisted modelhub store (LocalAiHubPanel.kt)
+        ai.antigem.ui.homelayout.LocalAiHubPanel()
         Spacer(Modifier.height(24.dp))
     }
 }

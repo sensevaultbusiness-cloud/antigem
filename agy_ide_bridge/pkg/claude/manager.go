@@ -82,6 +82,12 @@ type Manager struct {
 
 	// subagentParents: subagent chat id → the session that ran it (see subagentParent)
 	subagentParents sync.Map
+
+	// compatibility proxies (compat.go): one per chat on an OpenAI-dialect provider,
+	// loopback-only, guarded by an ephemeral per-session token
+	compatMu     sync.Mutex
+	compat       map[string]*compatProxy // session id → its proxy
+	compatTokens map[string]*compatProxy // ephemeral token → its proxy (bridge-mux routes)
 }
 
 func NewManager(homeDir, defaultCwd, customBin string) *Manager {
@@ -167,6 +173,9 @@ func (m *Manager) Remove(id string) {
 	if s != nil {
 		s.Kill()
 	}
+	// its compatibility proxy (loopback listener, ephemeral token, per-session
+	// settings file) must not outlive the chat (compat.go)
+	m.StopCompatProxy(id)
 }
 
 // StopAll kills every running process (bridge shutdown).
@@ -179,6 +188,7 @@ func (m *Manager) StopAll() {
 	m.mu.Unlock()
 	for _, s := range all {
 		s.Kill()
+		s.mgr.StopCompatProxy(s.ID)
 	}
 }
 
@@ -387,14 +397,36 @@ func (s *Session) spawnLocked() error {
 		if !ok {
 			return fmt.Errorf("custom provider %q was removed; choose another model", providerID)
 		}
-		settings, err := s.mgr.providerSettingsFile(p, model)
-		if err != nil {
-			return fmt.Errorf("custom provider settings: %w", err)
+		var settings string
+		if p.OpenAIDialect {
+			// OpenAI-dialect provider: the chat runs through its per-session loopback
+			// compatibility proxy (compat.go) with an ephemeral token; the provider's
+			// real key never reaches the CLI or a settings file (spec Feature F).
+			baseURL, token, err := s.mgr.StartCompatProxy(s.ID, p)
+			if err != nil {
+				return fmt.Errorf("compatibility proxy: %w", err)
+			}
+			settings, err = s.mgr.compatProviderSettingsFile(p, model, s.ID, baseURL, token)
+			if err != nil {
+				return fmt.Errorf("custom provider settings: %w", err)
+			}
+		} else {
+			// a leftover proxy from an earlier model must not keep a port and a token alive
+			s.mgr.StopCompatProxy(s.ID)
+			var err error
+			settings, err = s.mgr.providerSettingsFile(p, model)
+			if err != nil {
+				return fmt.Errorf("custom provider settings: %w", err)
+			}
 		}
 		customProvider, thinkingBudget = true, p.Limits(model).ThinkingBudget
 		args = append(args, "--model", model, "--settings", settings)
-	} else if s.opts.Model != "" {
-		args = append(args, "--model", s.opts.Model)
+	} else {
+		// not on a custom provider anymore: a compatibility proxy from an earlier model is not needed
+		s.mgr.StopCompatProxy(s.ID)
+		if s.opts.Model != "" {
+			args = append(args, "--model", s.opts.Model)
+		}
 	}
 	// Bypass (skip every permission check) is never used: the app runs Claude in Auto unless the user chose a
 	// default mode in settings.json (Auto falls back to Manual on models without it)

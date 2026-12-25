@@ -1,6 +1,7 @@
 package ai.antigem.ui.claude
 
 import ai.antigem.data.clipboard.SafeClipboard
+import ai.antigem.data.security.SecretRedaction
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -344,7 +345,7 @@ private fun ProviderCard(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(p.name, fontWeight = FontWeight.Bold, fontSize = 14.5.sp)
-                Text(p.base_url, fontSize = 11.sp, fontFamily = FontFamily.Monospace, color = muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(SecretRedaction.redactUrl(p.base_url), fontSize = 11.sp, fontFamily = FontFamily.Monospace, color = muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             IconButton(onClick = onEdit) { Icon(Icons.Outlined.Edit, L.common.edit) }
             IconButton(onClick = onDelete) { Icon(Icons.Outlined.Delete, L.common.remove, tint = QuotaRed.copy(alpha = 0.8f)) }
@@ -410,10 +411,10 @@ private fun TestResultView(r: ClaudeProviderTestResult) {
                     Text(L.claude.providers.modelAnsweredValue(r.model, if (r.reply.isNotBlank()) ": \"${r.reply.take(60)}\"" else ""), fontSize = 11.5.sp)
                 } else {
                     Text(L.claude.providers.connectionFailed, fontWeight = FontWeight.SemiBold, fontSize = 12.5.sp)
-                    Text(r.error, fontSize = 11.5.sp)
+                    Text(SecretRedaction.redact(r.error), fontSize = 11.5.sp)
                     if (r.hint.isNotBlank()) Text(r.hint, fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f))
                 }
-                if (r.url.isNotBlank()) Text(r.url, fontSize = 10.sp, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
+                if (r.url.isNotBlank()) Text(SecretRedaction.redactUrl(r.url), fontSize = 10.sp, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
             }
         }
     }

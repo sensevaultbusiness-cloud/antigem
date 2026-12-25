@@ -35,7 +35,9 @@ class AndroidModelHubStore(context: Context) :
     private fun <T> select(sql: String, args: Array<Any?> = arrayOf(), mapper: (Cursor) -> T): List<T> {
         val out = mutableListOf<T>()
         val selArgs = args.map { it?.toString() }.toTypedArray()
-        db.query(sql, selArgs, null, null, null, null, null).use { cur ->
+        // rawQuery runs the full SQL statement with bound arguments; SQLiteDatabase.query
+        // would build "SELECT <columns> FROM <sql>" and break every lookup
+        db.rawQuery(sql, selArgs).use { cur ->
             while (cur.moveToNext()) out.add(mapper(cur))
         }
         return out

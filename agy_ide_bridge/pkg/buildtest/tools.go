@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"sync"
 )
 
 // Tool is a build/test orchestrator MCP tool.
@@ -44,9 +45,30 @@ func ListTools() []string {
 	return names
 }
 
-// requireWorkspace validates that dir is an existing directory and
-// rejects path traversal (".." components), per the spec requirement that
-// tools run only inside an explicitly selected project workspace.
+// The workspace root: set by the bridge at startup (cfg.WorkspaceDir) so
+// requireWorkspace rejects absolute paths outside the workspace
+// (spec Feature D: tools run only inside the selected project workspace).
+var (
+	workspaceMu   sync.RWMutex
+	workspaceRoot string
+)
+
+// SetWorkspaceRoot confines buildtest tools to dir (and its subdirectories).
+func SetWorkspaceRoot(root string) {
+	workspaceMu.Lock()
+	workspaceRoot = root
+	workspaceMu.Unlock()
+}
+
+func currentWorkspaceRoot() string {
+	workspaceMu.RLock()
+	defer workspaceMu.RUnlock()
+	return workspaceRoot
+}
+
+// requireWorkspace validates that dir is an existing directory, rejects path
+// traversal (".." components) and — once a workspace root is set (the
+// production wiring) — rejects absolute paths outside the workspace.
 func requireWorkspace(dir string) (string, error) {
 	if dir == "" {
 		return "", errMissingArg("project")
@@ -54,6 +76,16 @@ func requireWorkspace(dir string) (string, error) {
 	clean := filepath.Clean(dir)
 	if clean == ".." || strings.HasPrefix(clean, ".."+string(filepath.Separator)) {
 		return "", errInvalidWorkspace(dir)
+	}
+	if root := currentWorkspaceRoot(); root != "" {
+		abs, err := filepath.Abs(dir)
+		if err != nil {
+			return "", errInvalidWorkspace(dir)
+		}
+		rel, err := filepath.Rel(root, abs)
+		if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+			return "", errInvalidWorkspace(dir)
+		}
 	}
 	info, err := os.Stat(dir)
 	if err != nil || !info.IsDir() {

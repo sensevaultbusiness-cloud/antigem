@@ -74,6 +74,11 @@ type Provider struct {
 	ModelsMap    *ModelsMapping  `json:"models_map,omitempty"`
 	DisableBetas bool            `json:"disable_betas,omitempty"`
 	Models       []ProviderModel `json:"models"`
+	// OpenAIDialect marks a provider whose endpoint speaks OpenAI Chat Completions, not the Anthropic
+	// Messages API (a llama.cpp llama-server, vLLM's OpenAI endpoint, …). Such chats run through the
+	// per-session Claude compatibility proxy (compat.go): the CLI sees Anthropic on loopback with an
+	// ephemeral token, and this provider's key stays behind the proxy.
+	OpenAIDialect bool `json:"openai_dialect,omitempty"`
 }
 
 const defaultProviderRetries = 3
@@ -179,10 +184,11 @@ func (m *Manager) provider(id string) (Provider, bool) {
 	return Provider{}, false
 }
 
-// providerSettingsFile writes the --settings file of provider p (endpoint, key, models, limits) and returns its path.
-// Every model alias is pinned to the provider's model, so subagents, plan mode and aliases never ask for a Claude
-// model the provider lacks; the same keys also override any ANTHROPIC_* a user's settings.json would add.
-func (m *Manager) providerSettingsFile(p Provider, model string) (string, error) {
+// providerEnv builds the ANTHROPIC_*/CLAUDE_CODE_* environment of a chat on provider p
+// and model. Every model alias is pinned to the provider's model, so subagents, plan
+// mode and aliases never ask for a Claude model the provider lacks; the same keys also
+// override any ANTHROPIC_* a user's settings.json would add.
+func (m *Manager) providerEnv(p Provider, model string) map[string]string {
 	small := p.SmallModel
 	if small == "" {
 		small = model
@@ -236,6 +242,13 @@ func (m *Manager) providerSettingsFile(p Provider, model string) (string, error)
 	for k, v := range p.ExtraEnv {
 		env[k] = v
 	}
+	return env
+}
+
+// providerSettingsFile writes the --settings file of provider p (endpoint, key, models,
+// limits) and returns its path.
+func (m *Manager) providerSettingsFile(p Provider, model string) (string, error) {
+	env := m.providerEnv(p, model)
 	path := filepath.Join(m.HomeDir, ".claude", "agy_providers", p.ID+".settings.json")
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return "", err

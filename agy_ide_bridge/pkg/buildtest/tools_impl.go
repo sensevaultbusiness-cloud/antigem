@@ -15,22 +15,22 @@ var toolNames = []string{
 }
 
 var toolDescriptions = map[string]string{
-	"project_detect":       "Detect project type (gradle/go/npm/flutter/react-native)",
-	"project_scan":         "Scan project source files and count them",
-	"dependency_audit":     "Audit declared dependencies",
-	"run_lint":             "Run lint for the project",
-	"run_unit_tests":       "Run unit tests for the project",
-	"build_android_debug":  "Build Android debug APK",
+	"project_detect":        "Detect project type (gradle/go/npm/flutter/react-native)",
+	"project_scan":          "Scan project source files and count them",
+	"dependency_audit":      "Audit declared dependencies",
+	"run_lint":              "Run lint for the project",
+	"run_unit_tests":        "Run unit tests for the project",
+	"build_android_debug":   "Build Android debug APK",
 	"build_android_release": "Build Android release APK",
-	"build_web":            "Build web bundle",
-	"build_flutter":        "Build Flutter APK",
-	"build_react_native":   "Bundle React Native app",
-	"install_apk":          "Install an APK on a device",
-	"run_android_ui_tests": "Run Android instrumented UI tests",
-	"run_web_ui_tests":     "Run web UI tests",
-	"collect_device_logs":  "Collect device logs",
-	"verify_apk":           "Verify APK signature and badging",
-	"export_build_report":  "Export a build report JSON",
+	"build_web":             "Build web bundle",
+	"build_flutter":         "Build Flutter APK",
+	"build_react_native":    "Bundle React Native app",
+	"install_apk":           "Install an APK on a device",
+	"run_android_ui_tests":  "Run Android instrumented UI tests",
+	"run_web_ui_tests":      "Run web UI tests",
+	"collect_device_logs":   "Collect device logs",
+	"verify_apk":            "Verify APK signature and badging",
+	"export_build_report":   "Export a build report JSON",
 }
 
 // OrchestratorTool is a Tool that dispatches to the named handler.
@@ -38,14 +38,18 @@ type OrchestratorTool struct {
 	name string
 }
 
-func (o *OrchestratorTool) Name() string      { return o.name }
+func (o *OrchestratorTool) Name() string        { return o.name }
 func (o *OrchestratorTool) Description() string { return toolDescriptions[o.name] }
 func (o *OrchestratorTool) Run(args map[string]string) (string, error) {
 	h, ok := handlers[o.name]
 	if !ok {
 		return "", errMissingArg("tool")
 	}
-	return h(args)
+	out, err := h(args)
+	if err != nil {
+		return redactSecrets(err.Error()), err
+	}
+	return redactSecrets(out), nil
 }
 
 func init() {
@@ -55,22 +59,22 @@ func init() {
 }
 
 var handlers = map[string]func(map[string]string) (string, error){
-	"project_detect": projectDetect,
-	"project_scan":   projectScan,
-	"dependency_audit": dependencyAudit,
-	"run_lint":       runLint,
-	"run_unit_tests": runUnitTests,
-	"build_android_debug": buildAndroidDebug,
+	"project_detect":        projectDetect,
+	"project_scan":          projectScan,
+	"dependency_audit":      dependencyAudit,
+	"run_lint":              runLint,
+	"run_unit_tests":        runUnitTests,
+	"build_android_debug":   buildAndroidDebug,
 	"build_android_release": buildAndroidRelease,
-	"build_web":      buildWeb,
-	"build_flutter":  buildFlutter,
-	"build_react_native": buildReactNative,
-	"install_apk":    installApk,
-	"run_android_ui_tests": runAndroidUiTests,
-	"run_web_ui_tests": runWebUiTests,
-	"collect_device_logs": collectDeviceLogs,
-	"verify_apk":    verifyApk,
-	"export_build_report": exportBuildReport,
+	"build_web":             buildWeb,
+	"build_flutter":         buildFlutter,
+	"build_react_native":    buildReactNative,
+	"install_apk":           installApk,
+	"run_android_ui_tests":  runAndroidUiTests,
+	"run_web_ui_tests":      runWebUiTests,
+	"collect_device_logs":   collectDeviceLogs,
+	"verify_apk":            verifyApk,
+	"export_build_report":   exportBuildReport,
 }
 
 func projectDetect(args map[string]string) (string, error) {
