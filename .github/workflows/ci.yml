@@ -66,6 +66,7 @@ jobs:
       # ---- APK verification (spec Phase F: apksigner + zipalign + sha256) ----
       - name: Verify Debug APK
         run: |
+          export PATH="$ANDROID_HOME/build-tools/37.0.0:$PATH"
           DEBUG_APK=$(find app/build/outputs/apk/debug -name "*.apk" -type f | head -1)
           echo "=== Debug APK: $DEBUG_APK ==="
           ls -lh "$DEBUG_APK"
@@ -74,6 +75,7 @@ jobs:
           sha256sum "$DEBUG_APK"
       - name: Verify Release APK
         run: |
+          export PATH="$ANDROID_HOME/build-tools/37.0.0:$PATH"
           RELEASE_APK=$(find app/build/outputs/apk/release -name "*.apk" -type f | head -1)
           echo "=== Release APK (CI-only throwaway keystore — NOT a distributable release signature): $RELEASE_APK ==="
           ls -lh "$RELEASE_APK"
