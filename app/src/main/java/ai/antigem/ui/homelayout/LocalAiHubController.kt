@@ -25,9 +25,12 @@ class LocalAiHubController(
     private val install: InstallEngine = FileInstallEngine(stagingRoot)
 ) {
 
-    private class TaskControl(var paused: Boolean = false, var canceled: Boolean = false)
+    private class TaskControl(var paused: Boolean = false, var canceled: Boolean = false, var running: Boolean = false)
 
     private val controls = HashMap<String, TaskControl>()
+
+    /** True while the task's download worker is in flight (the UI can show a live spinner). */
+    fun isDownloadRunning(taskId: String): Boolean = controls[taskId]?.running == true
 
     // ---------- UI list mapping (one method per tab) ----------
 
@@ -135,7 +138,10 @@ class LocalAiHubController(
                 destinationPath = null, revision = null, createdAt = now(), updatedAt = now()
             )
         )
-        controls[id] = TaskControl()
+        // running is set synchronously (before the thread can start), so a worker is
+        // visible from the moment startDownload returns and two workers can never
+        // overlap on one task's staging dir
+        controls[id] = TaskControl(running = true)
         Thread { runDownloadTask(id) }.apply { isDaemon = true }.start()
         return id
     }
@@ -148,12 +154,15 @@ class LocalAiHubController(
         setTaskStatus(taskId, "PAUSED")
     }
 
-    /** Resumes a paused task: the `.part` file continues where it stopped (HTTP Range). */
+    /** Resumes a paused task: the `.part` file continues where it stopped (HTTP Range).
+     *  A resume while a worker is still winding down is a no-op: only one worker
+     *  per task may ever touch its staging dir. */
     fun resume(taskId: String) {
         val c = controls[taskId] ?: return
-        if (c.paused) {
+        if (c.paused && !c.running) {
             c.paused = false
             c.canceled = false
+            c.running = true // synchronous: see startDownload
             setTaskStatus(taskId, "DOWNLOADING")
             Thread { runDownloadTask(taskId) }.apply { isDaemon = true }.start()
         }
@@ -180,18 +189,40 @@ class LocalAiHubController(
     // ---------- internals ----------
 
     private fun runDownloadTask(id: String) {
+        val c = controls.getOrPut(id) { TaskControl() }
+        try {
+            runDownloadTaskLocked(id, c)
+        } finally {
+            c.running = false
+        }
+    }
+
+    private fun runDownloadTaskLocked(id: String, c: TaskControl) {
         val rec = store.downloadTask(id) ?: return
+        // a task that was canceled or paused before this run started does nothing —
+        // in particular it must not re-create the staging dir a cancel just removed
+        if (c.canceled || c.paused) return
         val task = downloadTaskOf(rec)
         val stageDir = File(stagingRoot, id)
         if (!stageDir.exists()) stageDir.mkdirs()
-        val results = DownloadManager.download(
-            task, stageDir, transport,
-            isCanceled = { controls[id]?.canceled == true || controls[id]?.paused == true }
-        )
-        val c = controls[id]
+        val results = try {
+            DownloadManager.download(
+                task, stageDir, transport,
+                isCanceled = { c.canceled || c.paused }
+            )
+        } catch (e: Exception) {
+            // a worker crash must never leave a task stuck in DOWNLOADING (e.g. the
+            // staging dir vanished under a canceled run)
+            setTaskStatus(id, when {
+                c.canceled -> "CANCELED"
+                c.paused -> "PAUSED"
+                else -> "FAILED"
+            })
+            return
+        }
         val status = when {
-            c?.canceled == true -> "CANCELED"
-            c?.paused == true -> "PAUSED"
+            c.canceled -> "CANCELED"
+            c.paused -> "PAUSED"
             results.all { it.ok } -> "COMPLETED"
             else -> "FAILED"
         }

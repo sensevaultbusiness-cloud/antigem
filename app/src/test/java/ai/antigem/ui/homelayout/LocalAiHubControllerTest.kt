@@ -55,6 +55,15 @@ class LocalAiHubControllerTest {
     private fun newController(transport: DownloadManager.DownloadTransport): LocalAiHubController =
         LocalAiHubController(store, staging, transport, FileInstallEngine(staging))
 
+    /** Waits until the task's worker has fully stopped (deterministic pause/resume/cancel tests). */
+    private fun awaitWorkerDone(c: LocalAiHubController, id: String) {
+        val deadline = System.currentTimeMillis() + 10_000
+        while (c.isDownloadRunning(id)) {
+            if (System.currentTimeMillis() > deadline) throw AssertionError("worker for $id never stopped")
+            Thread.sleep(10)
+        }
+    }
+
     private fun awaitStatus(id: String, vararg statuses: String) {
         val deadline = System.currentTimeMillis() + 10_000
         while (System.currentTimeMillis() < deadline) {
@@ -189,8 +198,8 @@ class LocalAiHubControllerTest {
         )
         c.pause(id)
         assertEquals("PAUSED", store.downloadTask(id)!!.status)
-        latch.countDown() // the in-flight transport answers; the loop stops at the control
-        awaitStatus(id, "PAUSED", "COMPLETED") // either boundary is a legal pause outcome
+        latch.countDown() // the in-flight transport answers; the run stops at the control
+        awaitWorkerDone(c, id) // the first worker must be gone before a resume starts another
         c.resume(id)
         awaitStatus(id, "COMPLETED")
         assertEquals("COMPLETED", store.downloadTask(id)!!.status)
@@ -210,8 +219,7 @@ class LocalAiHubControllerTest {
         assertEquals("CANCELED", store.downloadTask(id)!!.status)
         latch.countDown()
         // wait for the worker to settle, then check the staging cleanup
-        awaitStatus(id, "CANCELED")
-        Thread.sleep(200)
+        awaitWorkerDone(c, id)
         assertFalse(File(staging, id).exists())
         assertTrue(other.exists()) // the shared staging root survives
         // a canceled download must never install

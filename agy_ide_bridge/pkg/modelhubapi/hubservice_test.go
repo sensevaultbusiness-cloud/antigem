@@ -303,11 +303,19 @@ func TestRealServiceDownloadResumeVerifyPromote(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	tasks, _ := svc.DownloadTasks()
+	// the task record is written synchronously, but the listing shares the
+	// directory with the already-running download goroutine: poll briefly
 	var fresh string
-	for _, tk := range tasks {
-		if tk.ID != id {
-			fresh = tk.ID
+	deadline := time.Now().Add(5 * time.Second)
+	for fresh == "" && time.Now().Before(deadline) {
+		tasks, _ := svc.DownloadTasks()
+		for _, tk := range tasks {
+			if tk.ID != id {
+				fresh = tk.ID
+			}
+		}
+		if fresh == "" {
+			time.Sleep(20 * time.Millisecond)
 		}
 	}
 	if fresh == "" {

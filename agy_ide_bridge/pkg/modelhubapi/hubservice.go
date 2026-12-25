@@ -642,6 +642,9 @@ func (s *realService) readTask(id string) (*DownloadTaskInfo, error) {
 	return &t, nil
 }
 
+// writeTask persists a task record atomically (temp file + rename): the API reads
+// task.json while download goroutines update it, and a torn read would make a
+// task vanish from a listing mid-update.
 func (s *realService) writeTask(t *DownloadTaskInfo) error {
 	if err := os.MkdirAll(s.taskDir(t.ID), 0o700); err != nil {
 		return err
@@ -650,7 +653,12 @@ func (s *realService) writeTask(t *DownloadTaskInfo) error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(s.taskDir(t.ID), "task.json"), b, 0o600)
+	final := filepath.Join(s.taskDir(t.ID), "task.json")
+	tmp := final + ".tmp"
+	if err := os.WriteFile(tmp, b, 0o600); err != nil {
+		return err
+	}
+	return os.Rename(tmp, final)
 }
 
 func (s *realService) resolveURL(sourceID, repoID, filePath, revision string) (string, string, int64, error) {
