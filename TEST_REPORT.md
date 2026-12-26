@@ -43,10 +43,13 @@ redact, resolve, service, view).
   `ArtifactSafety`, `RuntimeServerSecurity`, the `data/agent` G-H cluster,
   `modelhubapi`, `bridgeapi`, …). The only `DownloadManager` match left is the
   Android framework class in baseline `SettingsDialog.kt`.
-- **Full Gradle verification (unit tests + both APKs): pending CI** — blocked by
-  **Actions being disabled on the repository** (STATUS.md Blocker 6: pushes
-  create no runs; `gh workflow run` → HTTP 422 "Actions has been disabled for
-  this repository").
+- **Full Gradle verification (unit tests + both APKs): DONE IN CI** — after the
+  repo owner re-enabled Actions, run [51911600365](https://github.com/sensevaultbusiness-cloud/antigem/actions/runs/51911600365)
+  (workflow_dispatch on `57cebb8`) completed **success**: android job 28m52s —
+  Unit tests ✅ (`:app:testDebugUnitTest`) · Debug APK ✅ · Release APK ✅ ·
+  Verify Debug/Release ✅ (apksigner, zipalign "Verification successful", sha256)
+  · Upload Debug/Release ✅. The kept Kotlin suite (incl. every proxy/MCP/
+  security/provider test) compiled and passed against the post-cleanup tree.
 
 ### What was removed with the hub scope (tests)
 
@@ -100,11 +103,11 @@ and the full pre-existing app suite (they compile against unchanged kept code).
 | [51848215813](https://github.com/sensevaultbusiness-cloud/antigem/actions/runs/51848215813) | `75d4ed6` | failure | Kotlin OOM again → in-process compile introduced |
 | [51849668628](https://github.com/sensevaultbusiness-cloud/antigem/actions/runs/51849668628) | `dfdce6c` | failure | in-process at 4 GB heap still OOM → 6 GB heap |
 | [51853537922](https://github.com/sensevaultbusiness-cloud/antigem/actions/runs/51853537922) | `1cb9521` | **success** | go 1m31s; android 23m49s — full pipeline incl. Verify + Upload steps |
-| (none) | `4736c48`, `cb7c480`, `337fb8a` | **no run created** | **Actions disabled on the repository** (Blocker 6) |
+| (none) | `4736c48`, `cb7c480`, `337fb8a` | no run created | Actions was disabled on the repository (owner re-enabled it 2026-12-26) |
+| [51911600365](https://github.com/sensevaultbusiness-cloud/antigem/actions/runs/51911600365) | `57cebb8` | **success** | workflow_dispatch post-cleanup: go 1m24s; android 28m52s — Unit tests, both APKs, Verify + Upload all green |
 
 ---
 
 ## Not tested (honest)
 
-- **Post-cleanup CI pipeline (Kotlin unit tests + APKs):** blocked by Actions being disabled on the repository (STATUS.md Blocker 6). The exact unblock action is recorded there.
 - **Live Claude Code certification (Blocker 5):** `not_run` — needs an installed model runtime + live CLI host; none is available in the CI sandbox. The proxy layer itself is contract-tested end-to-end (translation, auth, SSE, isolation).

@@ -5,19 +5,40 @@
 **ABIs:** arm64-v8a, armeabi-v7a (default build)
 **Branch:** `stage0-closure`
 
-## Post-cleanup status (2026-12-26)
+## Post-cleanup status (2026-12-26) — CI GREEN
 
-The Local AI Hub / ModelHub scope has been removed from the tree (cleanup
-commit; see `STATUS.md` / `IMPLEMENTATION_MAP.md` for the exact file list).
-The APK artifact identity below belongs to the **pre-cleanup** commit
-`1cb9521` (run 51853537922) and does **not** reflect the post-cleanup tree.
-A new build for the post-cleanup tree is **pending**: GitHub Actions is
-currently **disabled on the repository** (`gh workflow run` → HTTP 422
-"Actions has been disabled for this repository"; pushes create no runs), so
-no post-cleanup APK artifacts exist yet. The repo owner must re-enable
-Actions (Settings → Actions → General → allow actions) and then trigger CI
-(`gh workflow run CI --ref stage0-closure` — the `workflow_dispatch` trigger
-was added in `337fb8a`).
+The Local AI Hub / ModelHub scope has been removed from the tree (see
+`STATUS.md` / `IMPLEMENTATION_MAP.md` for the exact file list). GitHub
+Actions was re-enabled on the repository and CI ran the full pipeline on the
+post-cleanup HEAD `57cebb8`:
+
+**Run [51911600365](https://github.com/sensevaultbusiness-cloud/antigem/actions/runs/51911600365)** (workflow_dispatch) — **success**: go ✅ 1m24s · android ✅ 28m52s — Unit tests ✅ · Debug APK ✅ · Release APK ✅ · Verify Debug APK ✅ · Verify Release APK ✅ · Upload Debug APK ✅ · Upload Release APK ✅
+
+| Artifact | Filename | Size | SHA-256 |
+|---|---|---|---|
+| Debug APK | `antiGem-debug.apk` | 77M | `7a6bbea3b2046a5a7fca84401f6a7b9d00e0ba57dd358645cf479d0e0841361e` |
+| Release APK | `antiGem-release.apk` | 22M | `6ddbf5df862e18664e3454120eb89936e159d689a9b98d0a630fe66f7158949d` |
+
+**Uploaded GitHub Actions artifacts (post-cleanup):**
+
+| Artifact name | ID | Zip SHA-256 | APK size (zip) |
+|---|---|---|---|
+| `antigem-debug-apk` | [17898851838](https://github.com/sensevaultbusiness-cloud/antigem/actions/runs/51911600365/artifacts/17898851838) | `30f9cfbb28c567b2a15d6177adf747895efebd5c89da4c9733763d4e1ec193d5` | 78,491,887 B |
+| `antigem-release-apk` | [17899460006](https://github.com/sensevaultbusiness-cloud/antigem/actions/runs/51911600365/artifacts/17899460006) | `50271ebd9623f59111f0b8ee36d2992493b14d33f42e234bba83304c82b8a0e1` | 22,143,457 B |
+
+**Signing (from the run's `apksigner --print-certs` output):**
+
+- Debug APK: `V2 Signer: certificate DN: C=US, O=Android, CN=Android Debug`
+- Release APK: `V2 Signer: certificate DN: CN=AntiGem CI` — **the CI-only
+  throwaway keystore generated at job start**, i.e. still NOT a distributable
+  release signature (see the caveat above).
+- `zipalign -c -v 4`: "Verification successful" for both APKs.
+
+**Size note:** the APK sizes match the pre-cleanup build at MB granularity
+(77M debug / 22M release). This is expected: the removed ~8.5k lines of hub
+code were compiled app code, a tiny fraction of APKs dominated by bundled
+native runtimes (Go bridge, netcap) and, in debug, uncompressed dex; the
+byte-level identity differs (different SHA-256, as it must for a rebuilt tree).
 
 ---
 
@@ -46,7 +67,7 @@ CI configuration the files are `antiGem-debug.apk` / `antiGem-release.apk`):
 3. `sha256sum` — printed to the job log (the authoritative checksum for each run's artifact).
 4. `actions/upload-artifact@v4` — `antigem-debug-apk` and `antigem-release-apk` (30-day retention).
 
-## Artifacts produced by CI run 51853537922 (commit `1cb9521`) — GREEN
+## Artifacts produced by CI run 51853537922 (commit `1cb9521`) — GREEN (pre-cleanup, superseded by run 51911600365 above)
 
 All steps passed: Unit tests ✅ · Debug APK ✅ · Release APK ✅ · Verify Debug APK ✅ · Verify Release APK ✅ · Upload Debug APK ✅ · Upload Release APK ✅
 

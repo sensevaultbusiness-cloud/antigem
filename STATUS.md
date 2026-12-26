@@ -37,7 +37,7 @@ consumed by `HttpModelListDiscoverer`).
 | 3 | Claude Compatibility Proxy unwired | **RESOLVED** (Batch 2, `19c1f0d`) — **unaffected by the cleanup**: `pkg/claudecode/{proxy,translate,sse,session}` wired into `pkg/claude` — chats on `openai_dialect` providers get a per-session loopback Anthropic↔OpenAI translation proxy with an ephemeral token (Bearer/x-api-key, constant-time); the provider's real key never reaches the CLI or settings files; SSE flushed live per event; bridge mux serves token-addressed `/api/claudecode/*` routes; proxies stop with the session. |
 | 4 | No real downloading in Feature G | **SCOPE REMOVED** (2026-12-26 cleanup): the hub download/install path (Go + Kotlin) was deleted with the hub. Historical note: Batch 1/2 had made both halves real (Range resume, SHA-256 verify, atomic promote). |
 | 5 | Zero live Claude Code certification | **OPEN** — `not_run`. The G-H certification pipeline code was removed with the hub; what remains is the proxy layer (contract-tested: translation, auth, SSE, per-session isolation). A live certification requires an installed model runtime + live Claude Code CLI host; none is available in the CI sandbox. |
-| 6 | **GitHub Actions disabled on the repository** | **OPEN — requires repo owner action.** Pushes after `1cb9521` (including the cleanup commits) create **no** Actions run: `gh workflow run CI` fails with HTTP 422 "Actions has been disabled for this repository", and the PAT in use cannot read/change repo Actions permissions (403). **Unblock:** repo owner opens GitHub → `sensevaultbusiness-cloud/antigem` → Settings → Actions → General → Actions permissions → "Allow all actions and reusable workflows" → Save; then push or `gh workflow run CI --ref stage0-closure` (a `workflow_dispatch` trigger was added in `337fb8a` for exactly this). |
+| 6 | **GitHub Actions disabled on the repository** | **RESOLVED** — the repo owner re-enabled Actions (2026-12-26). The full pipeline then ran on the post-cleanup HEAD `57cebb8` via `gh workflow run CI --ref stage0-closure` (the `workflow_dispatch` trigger added in `337fb8a`): run [51911600365](https://github.com/sensevaultbusiness-cloud/antigem/actions/runs/51911600365) — **success** (go 1m24s; android 28m52s: Unit tests, Debug APK, Release APK, Verify Debug/Release, Upload Debug/Release all green). |
 
 ## Verification state after the cleanup
 
@@ -49,11 +49,14 @@ consumed by `HttpModelListDiscoverer`).
 - **Kotlin consistency (locally):** full-tree import-resolution check over all
   764 distinct `ai.antigem.*` imports (every import resolves to a surviving
   declaration) and a symbol sweep proving zero remaining references to any
-  removed class/file. Full Gradle verification requires CI (see Blocker 6).
-- **CI:** **BLOCKED by Blocker 6** — the cleanup commit's go/android jobs cannot
-  run until Actions is re-enabled. Last fully green pipeline run (pre-cleanup,
-  commit `1cb9521`): [run 51853537922](https://github.com/sensevaultbusiness-cloud/antigem/actions/runs/51853537922)
-  (go 1m31s; android 23m49s incl. Verify + Upload steps).
+  removed class/file.
+- **CI (authoritative, post-cleanup):** [run 51911600365](https://github.com/sensevaultbusiness-cloud/antigem/actions/runs/51911600365)
+  on HEAD `57cebb8` — **success**. go job: bridge + netcap `go test ./...` green
+  (1m24s). android job (28m52s): Unit tests ✅ (`:app:testDebugUnitTest`) ·
+  Debug APK ✅ · Release APK ✅ · Verify Debug APK ✅ (apksigner + zipalign +
+  sha256) · Verify Release APK ✅ · Upload Debug APK ✅ · Upload Release APK ✅.
+  Artifacts: `antigem-debug-apk` (17898851838) and `antigem-release-apk`
+  (17899460006) — checksums and signing details in `RELEASE_REPORT.md`.
 
 ## Remaining honest gaps (non-blocking)
 

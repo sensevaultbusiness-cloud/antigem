@@ -78,10 +78,13 @@ and the CI run that verified it.
 
 **Commits:** `cb7c480` (the removal; 97 files changed, +5/−8,527: 93 files
 deleted, 4 edited), `337fb8a` (ci.yml `workflow_dispatch` fallback).
-**CI:** **no run could be created — Actions is disabled on the repository**
-(pushes after `1cb9521` create no run; `gh workflow run CI` → HTTP 422
-"Actions has been disabled for this repository"; the PAT cannot change repo
-Actions permissions). Exact unblock action recorded in `STATUS.md` Blocker 6.
+**CI:** after the repo owner re-enabled Actions, run
+[51911600365](https://github.com/sensevaultbusiness-cloud/antigem/actions/runs/51911600365)
+(workflow_dispatch, HEAD `57cebb8`) completed **success** — go 1m24s; android
+28m52s: Unit tests, Debug APK, Release APK, Verify Debug/Release (apksigner,
+zipalign, sha256) and Upload Debug/Release all green. Artifacts:
+`antigem-debug-apk` (17898851838) / `antigem-release-apk` (17899460006);
+release signer CN=AntiGem CI (throwaway), see `RELEASE_REPORT.md`.
 
 **Basis:** the two specs were re-read in full and the baseline
 `antigem-2.0.9.zip` was re-extracted and diffed against `stage0-closure` to
@@ -137,6 +140,7 @@ infrastructure fixes.
 `go test ./...` — 18 test packages all `ok`, zero failures (delta from the
 pre-cleanup 20 = exactly the two deleted packages); `netcap` suite green;
 764-import Kotlin resolution check passed; removed-symbol sweep clean.
-**Gradle/CI verification of the post-cleanup tree: blocked by the Actions
-disablement** (Blocker 6) — recorded honestly in `STATUS.md`, `TEST_REPORT.md`,
-`RELEASE_REPORT.md`.
+**CI verification of the post-cleanup tree: run 51911600365 — success**
+(full pipeline incl. Kotlin unit tests, both APKs, apksigner/zipalign/sha256
+verification and artifact upload; evidence in `TEST_REPORT.md` and
+`RELEASE_REPORT.md`).
