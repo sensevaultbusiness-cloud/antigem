@@ -5,6 +5,7 @@ import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.provider.MediaStore
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -79,4 +80,47 @@ private fun ActivityResultLauncher<Intent>.launchIfAvailable(intent: Intent): Bo
     true
 } catch (_: ActivityNotFoundException) {
     false
+}
+
+// ------------------------------------------------------------------ persistable SAF grants (spec §3.8, §50.2, AUD-005)
+
+/**
+ * Takes the persistable read/write grant for a picked document or tree, so AntiGem keeps access across restarts
+ * (spec §3.8/§50.2; the audit found no `takePersistableUriPermission` call anywhere before this). Returns the exact
+ * persisted mode: "rw", "r", or "" when the provider gave no persistable flags — the caller records that as
+ * [ai.antigem.data.engineering.model.SpecDocumentRef.grantPersisted] false and asks for re-selection after restart.
+ */
+fun Context.takePersistableGrant(uri: Uri?, intent: Intent?): String {
+    if (uri == null) return ""
+    val flags = (intent?.flags ?: 0) and (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+    val wanted = flags or Intent.FLAG_GRANT_READ_URI_PERMISSION
+    return try {
+        contentResolver.takePersistableUriPermission(uri, wanted)
+        if (flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION != 0) "rw" else "r"
+    } catch (_: SecurityException) {
+        // non-persistable grant (GET_CONTENT fall-back, third-party providers): readable now, not durable
+        ""
+    } catch (_: IllegalArgumentException) {
+        ""
+    }
+}
+
+/** True while the persisted grant for [uri] is still held (a moved/deleted document or a revoke turns this false). */
+fun Context.holdsPersistableGrant(uri: Uri?): Boolean {
+    if (uri == null) return false
+    return try {
+        contentResolver.persistedUriPermissions.any { it.uri == uri }
+    } catch (_: Exception) {
+        false
+    }
+}
+
+/** Releases a previously persisted grant (profile deleted / "forget project", spec §5.5). */
+fun Context.releasePersistableGrant(uri: Uri?) {
+    if (uri == null) return
+    try {
+        contentResolver.releasePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+    } catch (_: Exception) {
+        // already gone: releasing again is not an error
+    }
 }

@@ -145,7 +145,8 @@ data class SpecDocumentRef(
     /** Ordinary filesystem path of the immutable staged copy the Worker Model reads (never the raw content URI). */
     @SerialName("imported_path") val importedPath: String = "",
     @SerialName("sha256") val sha256: String = "",
-    @SerialName("revision") val revision: Int = 1,
+    /** 0 = nothing staged yet; the first bound snapshot becomes 1 (§20.1's `spec-r3.md` convention). */
+    @SerialName("revision") val revision: Int = 0,
     @SerialName("last_read_at") val lastReadAt: Long = 0,
     /** False when the persisted grant could not be taken: the profile must ask for re-selection after restart (§50.2). */
     @SerialName("grant_persisted") val grantPersisted: Boolean = false
