@@ -50,3 +50,18 @@ the compatibility layer is wired end-to-end and contract-tested:
   Token-by-token upstream streaming is a future slice.
 - `openai_dialect` providers are accepted by the bridge JSON but the app's
   provider editor has no toggle for the flag yet.
+
+## Scope change (2026-12-26 cleanup)
+
+The model-hub side of the G-H scope was removed from the codebase: the G-H
+certification pipeline (`data/agent/{AgentCapabilityLevels,CertificationPipeline,
+CompatibilityStrategyRules,RequiredTestPrompts,AntiGemDeliverableCriteria,
+ClaudeCodeCompatibilityView}.kt`), the per-artifact compatibility manifest,
+the model discovery/download/runtime infrastructure and the `/api/modelhub/*`
+service are all gone; their exclusively-testing test files went with them. The
+**status of live certification is unchanged: `not_run`** — and can now only be
+executed against the proxy/provider path (pointing Claude Code at an
+`openai_dialect` provider through the local compatibility proxy) once a live
+CLI host is available. The proxy infrastructure this report's contract tests
+cover (`pkg/claude`, `pkg/claudecode`) is kept verbatim, and its Go tests are
+green after the cleanup (18 packages, 0 failures).

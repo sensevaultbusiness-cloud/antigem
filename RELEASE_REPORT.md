@@ -5,6 +5,20 @@
 **ABIs:** arm64-v8a, armeabi-v7a (default build)
 **Branch:** `stage0-closure`
 
+## Post-cleanup status (2026-12-26)
+
+The Local AI Hub / ModelHub scope has been removed from the tree (cleanup
+commit; see `STATUS.md` / `IMPLEMENTATION_MAP.md` for the exact file list).
+The APK artifact identity below belongs to the **pre-cleanup** commit
+`1cb9521` (run 51853537922) and does **not** reflect the post-cleanup tree.
+A new build for the post-cleanup tree is **pending**: GitHub Actions is
+currently **disabled on the repository** (`gh workflow run` → HTTP 422
+"Actions has been disabled for this repository"; pushes create no runs), so
+no post-cleanup APK artifacts exist yet. The repo owner must re-enable
+Actions (Settings → Actions → General → allow actions) and then trigger CI
+(`gh workflow run CI --ref stage0-closure` — the `workflow_dispatch` trigger
+was added in `337fb8a`).
+
 ---
 
 ## ⚠ Signing caveat — read first

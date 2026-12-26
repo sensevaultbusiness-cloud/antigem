@@ -71,3 +71,72 @@ and the CI run that verified it.
 - `RELEASE_REPORT.md` (new): artifact identity, signing caveats, verification steps.
 - `MODEL_COMPATIBILITY_MATRIX.md` (updated): provenance clarified; states unchanged (no live run).
 - `CLAUDE_CODE_COMPATIBILITY_TEST_REPORT.md` (updated): proxy wiring recorded; live certification stays `not_run`.
+
+---
+
+## Cleanup (2026-12-26) — Remove the Local AI Hub / ModelHub scope
+
+**Commits:** `cb7c480` (the removal; 97 files changed, +5/−8,527: 93 files
+deleted, 4 edited), `337fb8a` (ci.yml `workflow_dispatch` fallback).
+**CI:** **no run could be created — Actions is disabled on the repository**
+(pushes after `1cb9521` create no run; `gh workflow run CI` → HTTP 422
+"Actions has been disabled for this repository"; the PAT cannot change repo
+Actions permissions). Exact unblock action recorded in `STATUS.md` Blocker 6.
+
+**Basis:** the two specs were re-read in full and the baseline
+`antigem-2.0.9.zip` was re-extracted and diffed against `stage0-closure` to
+build the removal matrix; every removal target was verified self-contained
+(zero inbound references from kept code) before deletion.
+
+**Removed (per the cleanup mandate):**
+
+1. **Go**: `pkg/modelhubapi` (the `/api/modelhub/*` service: real sources,
+   resumable downloads, persisted state) and `pkg/bridgeapi` (Feature G §G.12
+   hub contract, zero importers); `main.go` lost only the modelhubapi import
+   and registration block — the `/api/claudecode/*` proxy routes,
+   `SetWorkspaceRoot` and `buildtest.RegisterMCP` wiring are untouched.
+2. **Kotlin store/discovery**: 10 `data/modelhub` files (store, schema,
+   records, repository, reconciler, connectors incl. `AndroidModelHubStore`,
+   `ModelMetadata`, `SourceConnectorImpls`, `ArtifactCompatibilityManifest`).
+3. **Hub UI**: all 12 `ui/homelayout/LocalAiHub*` files and the
+   `LocalChatUi.kt` panel mount (the baseline screen is restored verbatim).
+4. **Fit/licence/runtime-catalog**: `data/hostfit` (5), `data/licence` (1),
+   `data/runtime` (4: `RuntimeCatalog`, `RuntimeSelection`,
+   `RuntimeAdapterRegistry`, `PortAllocator`).
+5. **Install/download engine used only by the hub**: `data/installer` (6),
+   `ui/components/DownloadManager.kt`, `data/local/InstallerRecord.kt`, and the
+   two `AntiGemApplication` attach lines (`LocalProviderRegistry.attach` for
+   the provider hub is kept).
+6. **Hub-scope security helpers with zero callers**: `ArtifactSafety.kt`,
+   `RuntimeServerSecurity.kt` (the keep-list security — `CredentialVault`,
+   `SecretRedaction`, `ConfirmationGates`, `SecurityAudit` — is untouched).
+7. **G-H model-certification cluster**: 6 `data/agent` root files
+   (`AgentCapabilityLevels`, `CertificationPipeline`,
+   `CompatibilityStrategyRules`, `RequiredTestPrompts`,
+   `AntiGemDeliverableCriteria`, `ClaudeCodeCompatibilityView`).
+8. **Tests**: the 36 test files that exclusively covered the removed code.
+
+**Slimmed (shared helpers, callers preserved):**
+
+- `data/modelhub/ModelHubHttp.kt` reduced to the `HttpTransport` /
+  `HttpExchange` / `HttpExchangeResult` abstractions that
+  `HttpModelListDiscoverer` (kept, Feature A provider hub) injects;
+  `UrlHttpTransport`, `UrlSafety` and `ApiCache` (connector-only) were removed.
+
+**Kept (verified wired, per the mandate):** baseline features; Claude
+Compatibility Proxy (`pkg/claudecode`, `pkg/claude/{compat,proxyenv}.go`,
+`manager.go`, `providers.go`, `/api/claudecode/*`); Build & Test MCP
+(`pkg/buildtest` + wiring); security keep-list; provider hub (Feature A:
+`ProviderHub*`, `ProviderWizardFlow`, `HttpModelListDiscoverer`,
+`LocalProviderRegistration`, `ClaudeProvidersPage`); `UnifiedMcpCatalog` +
+`McpTransportSupport` (Feature C metadata); project memory (Feature E);
+`GatewayManifest` (A.3); `AtomicFileWrite`; the terminal/env/netcap
+infrastructure fixes.
+
+**Verification (local, real):** `go build ./...` exit 0; `go vet ./...` clean;
+`go test ./...` — 18 test packages all `ok`, zero failures (delta from the
+pre-cleanup 20 = exactly the two deleted packages); `netcap` suite green;
+764-import Kotlin resolution check passed; removed-symbol sweep clean.
+**Gradle/CI verification of the post-cleanup tree: blocked by the Actions
+disablement** (Blocker 6) — recorded honestly in `STATUS.md`, `TEST_REPORT.md`,
+`RELEASE_REPORT.md`.
