@@ -20,7 +20,7 @@ object TaskEngine {
     const val MAX_TASKS_PER_ROOT = 12
     const val MAX_TURNS_PER_ROOT = 40
     const val MAX_FAILS_IN_ROW = 5
-    const val MAX_REWORK = 2
+    // MAX_REWORK moved to ReviewGate.kt (the typed review gate owns it; same package)
 
     private val c get() = TeamCore
     private val failsInRow = ConcurrentHashMap<String, Int>()
@@ -131,27 +131,66 @@ object TaskEngine {
         }
     }
 
-    /** A reviewer's verdict: PASS, or ISSUES (back to the owner, at most [MAX_REWORK] rounds). */
-    fun reviewVerdict(t: TeamTask, reviewer: String, text: String) {
+    /**
+     * A reviewer's turn, applied through the typed review gate ([decideReview]): PASS settles (only with the app's
+     * own evidence when a `doneWhen` was declared), ISSUES goes back to the owner (at most [MAX_REWORK] rounds), and
+     * a failed/invalid reviewer turn parks on [TaskStatus.NEEDS_YOU] for the user — never a synthetic pass, and
+     * never a growth signal (spec §53: no false PASS, no false DONE). The attempt itself is recorded durably.
+     */
+    fun reviewVerdict(t: TeamTask, reviewer: String, outcome: ReviewOutcome) {
         if (t.settled) return
-        val pass = text.trim().trimStart('*', '#', ' ').uppercase().startsWith("PASS")
-        if (!text.startsWith("PASS (the reviewer could not check")) ai.antigem.data.teams.growth.Growth.onReview(t, reviewer, pass, text)
+        val d = decideReview(t, outcome)
+        // the immutable attempt evidence: reviewer, normalized outcome and the raw answer, tied to the task
+        val raw = when (outcome) {
+            is ReviewOutcome.Pass -> " · raw: \"${outcome.raw.take(200)}\""
+            is ReviewOutcome.Issues -> " · issues: \"${outcome.text.take(200)}\""
+            is ReviewOutcome.Invalid -> " · raw: \"${outcome.text.take(200)}\" (${outcome.why})"
+            is ReviewOutcome.Unavailable -> " · turn ${outcome.turnStatus}${outcome.error?.let { ": ${it.take(200)}" } ?: ""}"
+        }
+        c.db.addActivity("review", "review of #${t.num} by ${nameOf(reviewer)} → ${d.reason}$raw", memberId = reviewer, taskId = t.id)
+        d.growthSignal?.let { pass -> ai.antigem.data.teams.growth.Growth.onReview(t, reviewer, pass, when (outcome) {
+            is ReviewOutcome.Issues -> outcome.text
+            is ReviewOutcome.Pass -> outcome.raw
+            else -> ""
+        }) }
         when {
-            pass -> {
+            d.settleAsDone -> {
                 update(t.copy(status = TaskStatus.DONE, note = "reviewed by ${nameOf(reviewer)}: pass", doneAt = now()))
                 settle(c.db.task(t.id)!!)
             }
-            t.rework >= MAX_REWORK -> {
-                update(t.copy(status = TaskStatus.DONE, note = "done, review issues left: ${text.take(160)}", doneAt = now()))
-                settle(c.db.task(t.id)!!)
-            }
-            else -> {
-                update(t.copy(status = TaskStatus.DOING, rework = t.rework + 1, note = "review by ${nameOf(reviewer)} found issues"))
+            d.ownerLetter != null -> {
+                update(t.copy(status = d.status, rework = t.rework + d.reworkDelta, note = "review by ${nameOf(reviewer)} found issues"))
                 c.post(Letter(id = "l_" + UUID.randomUUID().toString().take(12), to = t.owner, kind = "task", taskId = t.id, from = reviewer,
-                    text = "${nameOf(reviewer)} reviewed your work and found issues. Fix them, then finish again:\n$text", priority = 3, rootId = t.rootId))
+                    text = "${nameOf(reviewer)} reviewed your work and found issues. Fix them, then finish again:\n${d.ownerLetter}", priority = 3, rootId = t.rootId))
                 Scheduler.kick()
             }
+            else -> update(t.copy(status = d.status, question = (d.question ?: t.question).take(2_000), note = "review ${d.reason.take(120)}"))
         }
+    }
+
+    /**
+     * The user accepts a task whose review did not pass (issues left, reviewer unavailable or an invalid verdict) with
+     * the issues explicitly known (spec §53.2): its own auditable acceptance record — never rewritten to a reviewer pass.
+     */
+    fun acceptWithKnownIssues(taskId: String, by: String = "user", rationale: String) {
+        val t = c.db.task(taskId) ?: return
+        if (t.settled) return
+        c.db.addActivity("review-accept",
+            "${nameOf(by)} accepted #${t.num} with known issues" + (rationale.takeIf { it.isNotBlank() }?.let { ": ${it.take(400)}" } ?: ""),
+            taskId = t.id)
+        update(t.copy(status = TaskStatus.DONE, note = ACCEPTED_WITH_ISSUES_NOTE, question = null, doneAt = now()))
+        settle(c.db.task(t.id)!!)
+    }
+
+    /** The user returns a review-blocked task to its owner to fix the remaining issues (spec §53.2 decision path). */
+    fun reopenFromReview(taskId: String) {
+        val t = c.db.task(taskId) ?: return
+        if (t.settled) return
+        val why = t.question?.take(400) ?: ""
+        update(t.copy(status = TaskStatus.DOING, question = null, note = "the user sent it back after review"))
+        c.post(Letter(id = "l_" + UUID.randomUUID().toString().take(12), to = t.owner, kind = "task", taskId = t.id, from = "user",
+            text = "The user returned task #${t.num} after its review. Fix the remaining issues, then finish again.\n$why", priority = 3, rootId = t.rootId))
+        Scheduler.kick()
     }
 
     fun failed(t: TeamTask, why: String) {

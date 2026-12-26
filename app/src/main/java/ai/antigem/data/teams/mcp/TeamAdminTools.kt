@@ -153,10 +153,12 @@ object TeamAdminTools {
                 val e = ai.antigem.data.teams.tasks.TaskEngine
                 when (a.optString("action")) {
                     "answer" -> e.answer(t, a.optString("text"), "user")
+                    "accept" -> e.acceptWithKnownIssues(t.id, rationale = a.optString("text"))
+                    "reopen" -> e.reopenFromReview(t.id)
                     "cancel" -> e.cancel(t.id)
                     "retry" -> e.retry(t.id)
                     "reassign" -> e.reassign(t.id, a.optString("text")).onFailure { return TeamTools.refuse(it.message ?: "failed") }
-                    else -> return TeamTools.refuse("action: answer, cancel, retry, reassign")
+                    else -> return TeamTools.refuse("action: answer, accept, reopen, cancel, retry, reassign")
                 }
                 TeamTools.text("OK")
             }

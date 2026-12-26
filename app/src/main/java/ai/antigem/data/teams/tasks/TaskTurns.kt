@@ -182,8 +182,9 @@ object TaskTurns {
         if (finalNativeId != row.nativeChatId) c.refreshHidden()
         val verdict = out.text.removePrefix("[${m.name}]").trim()
         c.db.addLife(m.id, "review of #${t.num}", "you answered: \"${verdict.take(200)}\"", sessionId = row.id)
-        if (out.status == "done" && verdict.isNotBlank()) TaskEngine.reviewVerdict(c.db.task(t.id) ?: return, m.id, verdict)
-        else TaskEngine.reviewVerdict(c.db.task(t.id) ?: return, m.id, "PASS (the reviewer could not check: ${out.error ?: out.status})")
+        // the typed review gate: a failed, timed-out, stopped or blank reviewer turn is never a pass — it parks on
+        // NEEDS_YOU for the user (spec §53). No synthetic PASS is created any more.
+        TaskEngine.reviewVerdict(c.db.task(t.id) ?: return, m.id, parseReviewVerdict(out.status, verdict, out.error))
     }
 
     /** The brief card that opens a task (docs/teams/04-tasks.md § Flow). */
