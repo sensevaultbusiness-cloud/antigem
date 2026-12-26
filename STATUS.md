@@ -2,7 +2,8 @@
 
 **Branch:** `stage0-closure` | **Base:** upstream v2.0.9 tag
 **Last green CI:** [run 51736598189](https://github.com/sensevaultbusiness-cloud/antigem/actions/runs/51736598189) (commit `ce77810`)
-**Head:** `3ae4693` (CI hardening + artifact upload, pending CI)
+**Head:** `1cb9521` (CI hardening complete, all steps green)
+**Last green CI (full pipeline incl. verify+upload):** [run 51853537922](https://github.com/sensevaultbusiness-cloud/antigem/actions/runs/51853537922) (commit `1cb9521`)
 
 ## Audit Blockers
 
