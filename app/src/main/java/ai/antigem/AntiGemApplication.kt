@@ -5,7 +5,6 @@ import android.content.Context
 import ai.antigem.data.adb.AdbConnectManager
 import ai.antigem.data.updater.PluginUpdateCheckWorker
 import ai.antigem.data.updater.UpdateCheckWorker
-import ai.antigem.ui.components.DownloadManager
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 class AntiGemApplication : Application(), coil.ImageLoaderFactory, androidx.work.Configuration.Provider {
@@ -98,12 +97,9 @@ class AntiGemApplication : Application(), coil.ImageLoaderFactory, androidx.work
         if (ai.antigem.crash.CrashHandler.isCrashProcess(this)) return
         // loads the saved server addresses, Remote mode and the SSH key into memory before anything connects
         ai.antigem.data.preferences.AuthPreferences(this)
-        // Provider Hub registrations and the one-tap installer's manifest persist across app restarts
-        // (companion Flow 1 step 6, spec Feature B §4.3): their app-private JSON files are attached now.
+        // Provider Hub registrations persist across app restarts (companion Flow 1
+        // step 6): the app-private JSON file is attached now.
         ai.antigem.data.agent.claude.LocalProviderRegistry.attach(java.io.File(filesDir, "hub_providers.json"))
-        ai.antigem.data.installer.InstallStateStore.attach(java.io.File(filesDir, "install_state.json"))
-        // download progress survives process death and resumes (spec Feature G §9.9)
-        DownloadManager.progressStore.attach(java.io.File(filesDir, "download_progress.json"))
         // Load the shared Compose state for Developer options before any screen takes a snapshot.
         ai.antigem.data.debug.DeveloperOptions.init(this)
         // whether replies show their cost (Settings → Appearance), from the prefs file just read

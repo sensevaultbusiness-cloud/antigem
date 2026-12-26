@@ -34,7 +34,6 @@ import (
 	"gemini-server/pkg/hub"
 	"gemini-server/pkg/localllm"
 	"gemini-server/pkg/memory"
-	"gemini-server/pkg/modelhubapi"
 	"gemini-server/pkg/nativehost"
 	"gemini-server/pkg/opencode"
 	"gemini-server/pkg/plugins"
@@ -606,10 +605,6 @@ func main() {
 	mux.HandleFunc("/api/agy/accounts/", h.AgyAccountsHandler)
 	mux.HandleFunc("/api/models", h.ModelsHandler)
 	mux.HandleFunc("/api/models/refresh", h.ModelsHandler)
-	// /api/modelhub/* (spec §12 Go bridge API contract)
-	// the real service: live official-API sources, resumable verified downloads and persisted
-	// state under <home>/modelhub (the memory service stays as a test double for the API layer)
-	modelhubapi.Register(mux, modelhubapi.NewRealService(cfg.HomeDir, nil))
 	// the first-party Build & Test MCP (spec Feature D): tools/list and tools/call
 	buildtest.RegisterMCP(mux, "/api/mcp/build-test")
 	mux.HandleFunc("/api/quotas", h.QuotasHandler)
