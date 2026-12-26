@@ -100,6 +100,9 @@ class AntiGemApplication : Application(), coil.ImageLoaderFactory, androidx.work
         // Provider Hub registrations persist across app restarts (companion Flow 1
         // step 6): the app-private JSON file is attached now.
         ai.antigem.data.agent.claude.LocalProviderRegistry.attach(java.io.File(filesDir, "hub_providers.json"))
+        // the Engineering Assistant's durable store (project profiles, run ledger, requirement records) under
+        // app-private storage; quarantines (never erases) documents from a newer schema (spec §58)
+        ai.antigem.data.engineering.store.EngineeringStore.attach(java.io.File(filesDir, "engineering"))
         // Load the shared Compose state for Developer options before any screen takes a snapshot.
         ai.antigem.data.debug.DeveloperOptions.init(this)
         // whether replies show their cost (Settings → Appearance), from the prefs file just read
