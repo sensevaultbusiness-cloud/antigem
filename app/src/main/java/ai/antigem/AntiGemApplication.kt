@@ -103,6 +103,15 @@ class AntiGemApplication : Application(), coil.ImageLoaderFactory, androidx.work
         // the Engineering Assistant's durable store (project profiles, run ledger, requirement records) under
         // app-private storage; quarantines (never erases) documents from a newer schema (spec §58)
         ai.antigem.data.engineering.store.EngineeringStore.attach(java.io.File(filesDir, "engineering"))
+        // the Worker Agent facade: one honest adapter per existing backend (spec §47.1); the bridge keeps owning
+        // the worker processes, and every unwired operation stays an explicit NotSupported
+        ai.antigem.data.engineering.worker.WorkerAdapterRegistry.run {
+            register(ai.antigem.data.engineering.worker.OpenCodeWorkerAdapter())
+            register(ai.antigem.data.engineering.worker.ClaudeWorkerAdapter())
+            register(ai.antigem.data.engineering.worker.CodexWorkerAdapter())
+            register(ai.antigem.data.engineering.worker.DshWorkerAdapter())
+            register(ai.antigem.data.engineering.worker.AgyWorkerAdapter())
+        }
         // Load the shared Compose state for Developer options before any screen takes a snapshot.
         ai.antigem.data.debug.DeveloperOptions.init(this)
         // whether replies show their cost (Settings → Appearance), from the prefs file just read
