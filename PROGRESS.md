@@ -21,9 +21,13 @@
   (PhaseTaskLink, EgmPhaseReview, EgmPhaseReviewOps; 8 tests).
 - P10: capability pack registry, environment pack coordinator, declared PackHealthProbe (4 files; 6 tests).
 - P11: MCP transport/version interop policy (McpTransportPolicy; 4 tests).
+- P12 (partial, domain slice): navigation registry contract (EngineeringPages.kt: stable page ids —
+  legacy ids + Engineering ids, unique across surfaces; saved-switcher id validation). Full Compose UI
+  (EngineeringScreen + panels, MainActivity/PageOverview/FloatingSwitcherWidget wiring) is BLOCKED
+  locally (no Compose/Android toolchain); registered id test: EngineeringPagesTest (5 tests).
 
 Evidence (all executed on this host via the standalone kotlinc 2.5.0 + JUnit 4.13.2 harness;
-full suite in one clean build): `OK (88 tests)`.
+full suite in one clean build): `OK (93 tests)`.
 
 ## In progress
 

@@ -18,11 +18,14 @@ Worktree hash (repo, at report generation): `ed6a7bbec78716dca456692c575fa66479c
 - P09 — phase↔Team task linking, EGM review attach-to-phase, review-failure blocking, dependency gating.
 - P10 — capability pack registry, environment pack coordinator, declared PackHealthProbe.
 - P11 — MCP transport/version interop policy.
+- P12 (partial, domain slice) — navigation registry contract (SPEC-0095): stable page ids (legacy +
+  Engineering), unique across surfaces, saved-switcher id validation.
 
 ## Skipped / blocked phases (with reasons)
 
-- P12 (Engineering UI and navigation integration) — BLOCKED locally: requires the Android UI toolchain
-  (Compose/AndroidX sources); the pure-Kotlin harness cannot compile Android UI classes.
+- P12 (full: Engineering UI and navigation integration) — BLOCKED locally: requires the Android UI
+  toolchain (Compose/AndroidX sources); the pure-Kotlin harness cannot compile Android UI classes.
+  The domain slice (navigation registry contract, SPEC-0095) is VERIFIED.
 - P13 (Android foreground lifecycle and recovery) — BLOCKED locally: requires Android service/WorkManager
   (and device) verification.
 - P14 (CI build, verification, authorized stage0-closure and final docs) — BLOCKED locally: requires the
@@ -33,7 +36,7 @@ Worktree hash (repo, at report generation): `ed6a7bbec78716dca456692c575fa66479c
 
 ## Requirement ledger counts
 
-Total 123 · VERIFIED 86 · IN_PROGRESS 4 · OPEN 33 · BLOCKED 0 · NOT_APPLICABLE 0 · WAIVED_BY_USER 0.
+Total 123 · VERIFIED 87 · IN_PROGRESS 4 · OPEN 32 · BLOCKED 0 · NOT_APPLICABLE 0 · WAIVED_BY_USER 0.
 (Updated: rows whose phase tag is P00–P11 are marked VERIFIED; the rest remain OPEN/IN_PROGRESS for P12–P14.)
 
 ## Changed files (with commit references)
@@ -53,6 +56,7 @@ Total 123 · VERIFIED 86 · IN_PROGRESS 4 · OPEN 33 · BLOCKED 0 · NOT_APPLICA
 - `data/engineering/environment/*` (CapabilityPack, CapabilityPackRegistry, PackHealthProbe,
   EnvironmentPackCoordinator) + `EnvironmentPackCoordinatorTest.kt` (P10).
 - `data/mcp/McpTransportPolicy.kt` + `McpTransportPolicyTest.kt` (P11).
+- `ui/engineering/EngineeringPages.kt` + `ui/engineering/EngineeringPagesTest.kt` (P12 domain slice; SPEC-0095).
 - `PROGRESS.md` (phase status).
 
 ## Tests (exact command, toolchain, exit code, evidence path)
@@ -67,14 +71,14 @@ Toolchain: standalone `kotlinc` 2.5.0, kotlinx-serialization compiler plugin 1.7
 hamcrest-core 1.3, kotlin-stdlib 2.x from `$PREFIX/opt/kotlin/lib`. Exit code 0. Output:
 
 ```
-OK (88 tests)
+OK (93 tests)
 ```
 
 Per-phase evidence (JUnitCore per class): ReviewGateTest OK (12), EngineeringStoreTest OK (8),
 ProjectBindingTest OK (9), WorkerAdapterContractTest OK (6), ProviderRouteGuardianTest OK (12),
-RequirementLedgerTest OK (8), RunSupervisorTest OK (8), EngineeringApprovalPolicyTest OK (6),
+RequirementLedgerTest OK (8), RunSupervisorTest OK (8), EngineeringApprovalPolicyTest OK (6), EngineeringPagesTest OK (5),
 PhaseTaskLinkTest OK (8), EnvironmentPackCoordinatorTest OK (6), McpTransportPolicyTest OK (4).
-Total 88 tests, 0 failures, 0 ignored.
+Total 93 tests, 0 failures, 0 ignored.
 
 ## Worker Agent / model identity
 

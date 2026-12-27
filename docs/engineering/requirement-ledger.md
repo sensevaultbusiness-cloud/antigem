@@ -141,7 +141,7 @@ Every requirement keeps its own ID through deduplication (§51.1). Updated per p
 | SPEC-0092 | 45 AUD-007 | Cleartext inventory + narrowing without breaking loopback/LAN compatibility | P11 | VERIFIED |
 | SPEC-0093 | 45 AUD-008 | No indefinite WorkManager supervisor; typed FGS + durable state; Android 16 quota | P13 | OPEN |
 | SPEC-0094 | 45 AUD-009/010 | Non-publishing verify workflow; declared Go toolchain for tests | P14 | OPEN |
-| SPEC-0095 | 45 AUD-011 | Navigation registry contract tests (unique stable IDs across surfaces) | P12 | OPEN |
+| SPEC-0095 | 45 AUD-011 | Navigation registry contract tests (unique stable IDs across surfaces) | P12 | VERIFIED |
 | SPEC-0096 | 45 AUD-012 | New logic in isolated engineering modules; no legacy mega-file refactors | all | OPEN |
 | SPEC-0097 | 45 AUD-013 | Version-aware MCP transport adapters; no global default transport changes | P11 | VERIFIED |
 | SPEC-0098 | 45 AUD-014 | version.json untouched; assembleRelease only in AUTHORIZED_BUILD_RELEASE | P14 | OPEN |
