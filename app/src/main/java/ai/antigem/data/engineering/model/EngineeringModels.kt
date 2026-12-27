@@ -388,7 +388,9 @@ data class EngineeringRunDocument(
     @SerialName("phases") val phases: List<EngineeringPhase> = emptyList(),
     @SerialName("requirements") val requirements: List<RequirementRecord> = emptyList(),
     @SerialName("evidence") val evidence: List<EvidenceArtifact> = emptyList(),
-    @SerialName("review_attempts") val reviewAttempts: List<ReviewAttempt> = emptyList()
+    @SerialName("review_attempts") val reviewAttempts: List<ReviewAttempt> = emptyList(),
+    /** EGM review reports attached to phases (§P09). */
+    @SerialName("egm_reviews") val egmReviews: List<EgmPhaseReview> = emptyList()
 )
 
 @Serializable
