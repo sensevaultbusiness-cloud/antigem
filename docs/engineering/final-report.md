@@ -24,8 +24,10 @@ Worktree hash (repo, at report generation): `ed6a7bbec78716dca456692c575fa66479c
 ## Skipped / blocked phases (with reasons)
 
 - P12 (full: Engineering UI and navigation integration) — BLOCKED locally: requires the Android UI
-  toolchain (Compose/AndroidX sources); the pure-Kotlin harness cannot compile Android UI classes.
-  The domain slice (navigation registry contract, SPEC-0095) is VERIFIED.
+  toolchain (Compose/AndroidX sources); the pure-Kotlin harness cannot compile Android UI classes,
+  and `:app:compileDebugKotlin` did not finish within 25 min on this host (~1.2 GB RAM vs ~6 GB
+  needed). Preflight record: `docs/engineering/preflight-P12.md`. The domain slice (navigation
+  registry contract, SPEC-0095) is VERIFIED.
 - P13 (Android foreground lifecycle and recovery) — BLOCKED locally: requires Android service/WorkManager
   (and device) verification.
 - P14 (CI build, verification, authorized stage0-closure and final docs) — BLOCKED locally: requires the
