@@ -21,18 +21,18 @@ Every requirement keeps its own ID through deduplication (§51.1). Updated per p
 | SPEC-0002 | 0.4 | No duplicate subsystems; extend via adapters only | all | OPEN |
 | SPEC-0003 | 0.8 | No Play upload/public release/tag/prod deploy/unapproved paid usage; AUTHORIZED_BUILD_RELEASE only builds/verifies/pushes allowlisted branch | P14 | OPEN |
 | SPEC-0004 | 0.9/59 | No raw secrets in code/logs/reports/model context; agent-owned credential storage only | all | OPEN |
-| SPEC-0005 | 0.10 | Support states SUPPORTED_LOCAL/SUPPORTED_REMOTE/CONNECTABLE_ONLY/UNSUPPORTED_ON_DEVICE reported accurately | P10 || VERIFIED ||
+| SPEC-0005 | 0.10 | Support states SUPPORTED_LOCAL/SUPPORTED_REMOTE/CONNECTABLE_ONLY/UNSUPPORTED_ON_DEVICE reported accurately | P10 | VERIFIED |
 | SPEC-0006 | 0.11 | Never claim unrun tests/builds passed; exact command+exit code+evidence | all | OPEN |
-| SPEC-0007 | 0.14/48.6 | No local AI model weights/inference runtime downloads; legacy local-LLM code untouched | P10 || VERIFIED ||
+| SPEC-0007 | 0.14/48.6 | No local AI model weights/inference runtime downloads; legacy local-LLM code untouched | P10 | VERIFIED |
 | SPEC-0008 | 0.1 | AUTHORIZED_BUILD_RELEASE builds Debug+Release, verifies, retains as scoped artifacts, non-force push to stage0-closure only; version unchanged | P14 | OPEN |
 | SPEC-0009 | 0.2 | Physical ADB devices first-class, per-serial commands; no attached device ⇒ device tests NOT_RUN/BLOCKED; emulator optional | P14 | OPEN |
 | SPEC-0010 | 1.1 | Assistant/Worker Agent/Provider Model/Provider/Provider Route/Credential Route/Worker Session/Run terminology consistent | all | OPEN |
-| SPEC-0011 | 1.2 | Control plane (Assistant) outside every worker agent; worker plane keeps provider/model/credentials | P02 || VERIFIED ||
-| SPEC-0012 | 1.3 | No round-robin/cheapest/random model fallback; task policy authoritative | P05 || VERIFIED ||
-| SPEC-0013 | 1.4 | Assistant delegates source reading to Worker Model via stable paths + compact envelope; never inlines repo/spec | P06 || VERIFIED ||
+| SPEC-0011 | 1.2 | Control plane (Assistant) outside every worker agent; worker plane keeps provider/model/credentials | P02 | VERIFIED |
+| SPEC-0012 | 1.3 | No round-robin/cheapest/random model fallback; task policy authoritative | P05 | VERIFIED |
+| SPEC-0013 | 1.4 | Assistant delegates source reading to Worker Model via stable paths + compact envelope; never inlines repo/spec | P06 | VERIFIED |
 | SPEC-0014 | 1.4.1 | Worker reads entire spec in bounded chunks → requirement ledger + specification-map artifacts; no skipped sections | P00 | IN_PROGRESS |
-| SPEC-0015 | 1.5 | Delegated request envelope: project id, spec path+SHA-256, workspace root+revision, phase, scope, exact model route, MCP set, policy, acceptance, report schema | P06 || VERIFIED ||
-| SPEC-0016 | 1.6 | Context tiers (durable/worker/assistant/handoff); handoff = bounded structured snapshot + checkpoint | P07 || VERIFIED ||
+| SPEC-0015 | 1.5 | Delegated request envelope: project id, spec path+SHA-256, workspace root+revision, phase, scope, exact model route, MCP set, policy, acceptance, report schema | P06 | VERIFIED |
+| SPEC-0016 | 1.6 | Context tiers (durable/worker/assistant/handoff); handoff = bounded structured snapshot + checkpoint | P07 | VERIFIED |
 | SPEC-0017 | 2 | No automatic pinned-version upgrades; target SDK 28 policy untouched (AUD-001 Play-only) | all | OPEN |
 | SPEC-0018 | 3.1–3.9 | Reuse map honored: 5 ChatBackends, Go managers, Teams, EGM, AndroidDev, IDE, MCP, SAF picker, attention | all | OPEN |
 
@@ -40,72 +40,72 @@ Every requirement keeps its own ID through deduplication (§51.1). Updated per p
 
 | ID | § | Requirement | Phase | Status |
 |---|---|---|---|---|
-| SPEC-0019 | 5.1 | ProjectProfile fields (ids, spec doc URI+hash, source kind, workspace path, output tree, targets, policy refs, autonomy, timestamps) | P02 || VERIFIED ||
-| SPEC-0020 | 5.2 | Spec file and source project selected separately; APK binary is not source (REA analysis branch, no decompile promises) | P03 || VERIFIED ||
-| SPEC-0021 | 5.3 | Immutable versioned spec snapshot under app-managed storage; revision change requires user choice | P03 || VERIFIED ||
-| SPEC-0022 | 5.3.1 | SAF bridge: takePersistableUriPermission, staged copy/extract, hash, traversal/symlink/bomb checks; original files untouched; POSIX path to worker, never raw content:// | P03 || VERIFIED ||
-| SPEC-0023 | 5.3.1 | Least-privilege: only selected spec/source/workspace granted | P03 || VERIFIED ||
-| SPEC-0024 | 5.4 | Project Instructions doc: markdown editor, version history, sections, agent projections via managed blocks, never overwrite user files | P03 || VERIFIED ||
-| SPEC-0025 | 5.5 | Project memory separate from chat memory; no secrets; edit/export/delete/forget controls | P02 || VERIFIED ||
-| SPEC-0026 | 6.1/6.2 | Model Policy Memory rules per task_type with exact route identity (agent, route id, provider id, provider model id, credential ref, canonical id); no name-based equivalence | P05 || VERIFIED ||
-| SPEC-0027 | 6.3 | Strict same-model credential failover algorithm (verify→preferred route→classify failure→same-model routes only→WAITING_FOR_PROVIDER with evidence; Retry-After honored; default strict_same_model=true) | P05 || VERIFIED ||
-| SPEC-0028 | 6.4 | Credentials stay in worker agent stores; only opaque refs in AntiGem; no secret-retrieval API | P05 || VERIFIED ||
-| SPEC-0029 | 6.5/49 | Teams backupModels must not override strict policy; incompatibility reported, not substituted | P05/P09 || VERIFIED ||
-| SPEC-0030 | 7.1–7.4 | Provider Guardian: canonical states (HEALTHY…UNKNOWN) with observed_at/source/confidence/reset_at; source-aware telemetry adapters per agent; no synthetic probes; no quota invention | P05 || VERIFIED ||
+| SPEC-0019 | 5.1 | ProjectProfile fields (ids, spec doc URI+hash, source kind, workspace path, output tree, targets, policy refs, autonomy, timestamps) | P02 | VERIFIED |
+| SPEC-0020 | 5.2 | Spec file and source project selected separately; APK binary is not source (REA analysis branch, no decompile promises) | P03 | VERIFIED |
+| SPEC-0021 | 5.3 | Immutable versioned spec snapshot under app-managed storage; revision change requires user choice | P03 | VERIFIED |
+| SPEC-0022 | 5.3.1 | SAF bridge: takePersistableUriPermission, staged copy/extract, hash, traversal/symlink/bomb checks; original files untouched; POSIX path to worker, never raw content:// | P03 | VERIFIED |
+| SPEC-0023 | 5.3.1 | Least-privilege: only selected spec/source/workspace granted | P03 | VERIFIED |
+| SPEC-0024 | 5.4 | Project Instructions doc: markdown editor, version history, sections, agent projections via managed blocks, never overwrite user files | P03 | VERIFIED |
+| SPEC-0025 | 5.5 | Project memory separate from chat memory; no secrets; edit/export/delete/forget controls | P02 | VERIFIED |
+| SPEC-0026 | 6.1/6.2 | Model Policy Memory rules per task_type with exact route identity (agent, route id, provider id, provider model id, credential ref, canonical id); no name-based equivalence | P05 | VERIFIED |
+| SPEC-0027 | 6.3 | Strict same-model credential failover algorithm (verify→preferred route→classify failure→same-model routes only→WAITING_FOR_PROVIDER with evidence; Retry-After honored; default strict_same_model=true) | P05 | VERIFIED |
+| SPEC-0028 | 6.4 | Credentials stay in worker agent stores; only opaque refs in AntiGem; no secret-retrieval API | P05 | VERIFIED |
+| SPEC-0029 | 6.5/49 | Teams backupModels must not override strict policy; incompatibility reported, not substituted | P05/P09 | VERIFIED |
+| SPEC-0030 | 7.1–7.4 | Provider Guardian: canonical states (HEALTHY…UNKNOWN) with observed_at/source/confidence/reset_at; source-aware telemetry adapters per agent; no synthetic probes; no quota invention | P05 | VERIFIED |
 
 ## Adapters and supervisor (spec §8–§10)
 
 | ID | § | Requirement | Phase | Status |
 |---|---|---|---|---|
-| SPEC-0031 | 8.1 | WorkerAgentAdapter typed operations + capability flags; NOT_SUPPORTED explicit; no UI control claims untested capability | P04 || VERIFIED ||
-| SPEC-0032 | 8.1.1 | Typed native session ops only; no invisible shell; UI automation = marked fallback | P04 || VERIFIED ||
-| SPEC-0033 | 8.1.2 | Version-pinned capability matrix per installed worker (prompt/events/tools/questions/permissions/cwd/resume/steer/interrupt/model switch/credential switch/usage) | P04 || VERIFIED ||
-| SPEC-0034 | 8.1.2 | OpenCode: prompt-accepted ≠ complete; wait for execution events; event stream resync from authoritative state | P04 || VERIFIED ||
-| SPEC-0035 | 8.3 | Agent-specific safe switch semantics (OpenCode next-turn; Claude restart deferred; Codex native confirm; DSH/AGY per manager) | P04 || VERIFIED ||
-| SPEC-0036 | 8.4 | Worker selection: profile-configured; no cross-agent provider illusions | P04 || VERIFIED ||
-| SPEC-0037 | 9.1 | One-trigger Run; assistant resolves paths/hashes without loading contents; compact bootstrap envelope (§9.1.1 template) | P06/P07 || VERIFIED ||
-| SPEC-0038 | 9.1.2 | Independent supervision loop: dispatch→observe→summarize→detect→verify (independent evidence, not model text)→decide→resume→notify | P07 || VERIFIED ||
-| SPEC-0039 | 9.1.3/51.3 | Structured phase report contract (schemaVersion, worker identity+verified, requirements, changedFiles, commands, tests, checkpoint, next action); malformed report never closes a phase | P06 || VERIFIED ||
-| SPEC-0040 | 9.2 | Worker produces repository-aware plan; assistant validates vs profile/policy/evidence; plan stored, shown in task board | P07 || VERIFIED ||
-| SPEC-0041 | 9.3 | Task DAG + primary/wait states (§52.1 set); durable idempotent auditable transitions | P07 || VERIFIED ||
-| SPEC-0042 | 9.4 | Work units carry project/run/task ids, category, policy rule, exact route, adapter/session, scope, MCP set, acceptance cmd, checkpoint, budgets | P07 || VERIFIED ||
-| SPEC-0043 | 9.5/9.5.1 | Auto-answer only from saved instruction/plan/verified repo fact/safe inference (recorded as inferred); material ambiguity asks the user | P07/P08 || VERIFIED ||
-| SPEC-0044 | 9.5.2 | Phase boundary policies (AUTO_CONTINUE_ON_ACCEPTANCE/PAUSE_FOR_USER/PAUSE_ON_DECISION); advance only on verified acceptance evidence | P07 || VERIFIED ||
-| SPEC-0045 | 9.6 | Error diagnosis loop: capture→classify→policy-route→fix via worker→narrowest regression then broad tests→bounded retries→never convert fail to pass | P07 || VERIFIED ||
-| SPEC-0046 | 9.7 | Model/agent handoff: wait/interrupt at turn end, checkpoint, bounded handoff package, new session verifies workspace/diff first, old session preserved | P07 || VERIFIED ||
-| SPEC-0047 | 10 | Autonomy levels SUPERVISED/BALANCED/TRUSTED_PROJECT/HIGH_AUTONOMY; safe pre-approvable list; always-confirm list | P08 || VERIFIED ||
-| SPEC-0048 | 10.3 | Approval inbox on /api/attention: what/why/exact command/affected/risk class/scope; allow-once vs project-rule; no hidden always-allow | P08 || VERIFIED ||
+| SPEC-0031 | 8.1 | WorkerAgentAdapter typed operations + capability flags; NOT_SUPPORTED explicit; no UI control claims untested capability | P04 | VERIFIED |
+| SPEC-0032 | 8.1.1 | Typed native session ops only; no invisible shell; UI automation = marked fallback | P04 | VERIFIED |
+| SPEC-0033 | 8.1.2 | Version-pinned capability matrix per installed worker (prompt/events/tools/questions/permissions/cwd/resume/steer/interrupt/model switch/credential switch/usage) | P04 | VERIFIED |
+| SPEC-0034 | 8.1.2 | OpenCode: prompt-accepted ≠ complete; wait for execution events; event stream resync from authoritative state | P04 | VERIFIED |
+| SPEC-0035 | 8.3 | Agent-specific safe switch semantics (OpenCode next-turn; Claude restart deferred; Codex native confirm; DSH/AGY per manager) | P04 | VERIFIED |
+| SPEC-0036 | 8.4 | Worker selection: profile-configured; no cross-agent provider illusions | P04 | VERIFIED |
+| SPEC-0037 | 9.1 | One-trigger Run; assistant resolves paths/hashes without loading contents; compact bootstrap envelope (§9.1.1 template) | P06/P07 | VERIFIED |
+| SPEC-0038 | 9.1.2 | Independent supervision loop: dispatch→observe→summarize→detect→verify (independent evidence, not model text)→decide→resume→notify | P07 | VERIFIED |
+| SPEC-0039 | 9.1.3/51.3 | Structured phase report contract (schemaVersion, worker identity+verified, requirements, changedFiles, commands, tests, checkpoint, next action); malformed report never closes a phase | P06 | VERIFIED |
+| SPEC-0040 | 9.2 | Worker produces repository-aware plan; assistant validates vs profile/policy/evidence; plan stored, shown in task board | P07 | VERIFIED |
+| SPEC-0041 | 9.3 | Task DAG + primary/wait states (§52.1 set); durable idempotent auditable transitions | P07 | VERIFIED |
+| SPEC-0042 | 9.4 | Work units carry project/run/task ids, category, policy rule, exact route, adapter/session, scope, MCP set, acceptance cmd, checkpoint, budgets | P07 | VERIFIED |
+| SPEC-0043 | 9.5/9.5.1 | Auto-answer only from saved instruction/plan/verified repo fact/safe inference (recorded as inferred); material ambiguity asks the user | P07/P08 | VERIFIED |
+| SPEC-0044 | 9.5.2 | Phase boundary policies (AUTO_CONTINUE_ON_ACCEPTANCE/PAUSE_FOR_USER/PAUSE_ON_DECISION); advance only on verified acceptance evidence | P07 | VERIFIED |
+| SPEC-0045 | 9.6 | Error diagnosis loop: capture→classify→policy-route→fix via worker→narrowest regression then broad tests→bounded retries→never convert fail to pass | P07 | VERIFIED |
+| SPEC-0046 | 9.7 | Model/agent handoff: wait/interrupt at turn end, checkpoint, bounded handoff package, new session verifies workspace/diff first, old session preserved | P07 | VERIFIED |
+| SPEC-0047 | 10 | Autonomy levels SUPERVISED/BALANCED/TRUSTED_PROJECT/HIGH_AUTONOMY; safe pre-approvable list; always-confirm list | P08 | VERIFIED |
+| SPEC-0048 | 10.3 | Approval inbox on /api/attention: what/why/exact command/affected/risk class/scope; allow-once vs project-rule; no hidden always-allow | P08 | VERIFIED |
 
 ## MCP, environment, capability packs (spec §11–§13, §28–§42)
 
 | ID | § | Requirement | Phase | Status |
 |---|---|---|---|---|
-| SPEC-0049 | 11.1 | Read-only McpCapabilityIndex from existing configs/built-ins/catalog/plugins (no second marketplace) | P10 || VERIFIED ||
-| SPEC-0050 | 11.4/32.4 | MCP auto-selection: existing first, least privilege, phase-scoped tool exposure, dedup rules (GitHub/Browser/Playwright-vs-DevTools/Figma-vs-Stitch) | P10 || VERIFIED ||
-| SPEC-0051 | 11.5/54 | Transport matrix: stdio first-class; Streamable HTTP 2026-07-28 stateless + server/discover + Mcp-Method/Mcp-Name headers; legacy 2025-11-25/2024-11-05 compat; OAuth in headers never query params; loopback+Origin for local | P11 || VERIFIED ||
-| SPEC-0052 | 12.1/12.2 | Phone-first environments; honest platform matrix with runtime probes | P10 || VERIFIED ||
-| SPEC-0053 | 12.3/12.4/35 | Environment Center: project-aware packs, Prepare Recommended/Choose Packs/Install Selected; reuse AndroidDevManager plan()/installAll(); disk/network/auth disclosure; sequential resumable install; no weights | P10 || VERIFIED ||
-| SPEC-0054 | 13 | Resource preflight (storage/RAM/ABI/thermal/battery/network/duplicates) before installs/builds; one heavy job at a time; no auto cache deletion | P10 || VERIFIED ||
-| SPEC-0055 | 29 | Capability pack manifest contract (layers, deps, versions, arch/host, auth, network, sizes, health, rollback, agent matrix); states NOT_INSTALLED→…→READY; READY requires verification | P10 || VERIFIED ||
-| SPEC-0056 | 30/31 | API engineering packs (contract-first OAS 3.2.1/AsyncAPI 3/GraphQL/proto+Buf; Postman MCP+CLI, Redocly, Schemathesis, k6; security pack Semgrep/OSV/Trivy/ZAP opt-in; honest NOT_SCANNED/SCAN_INCOMPLETE/NO_FINDINGS) | P10 || VERIFIED ||
-| SPEC-0057 | 31.4 | Android native pack reuses AndroidDevManager; reconcile android-36 vs SDK 37 discrepancy from source before edits | P10 || VERIFIED ||
-| SPEC-0058 | 32.2/32.5 | Curated MCP additions default-disabled with permission groups; all defaults read-only | P10 || VERIFIED ||
-| SPEC-0059 | 33 | Worker intelligence: repo reconnaissance skills, Context7 current docs, skills+MCP+CLI recipes, context economy | P10 || VERIFIED ||
-| SPEC-0060 | 37–39 | Pack/MCP validation matrix + acceptance tests (idempotent install, failure isolation, checksum gate, resumable repair, honest remote-only labels) | P10 || VERIFIED ||
+| SPEC-0049 | 11.1 | Read-only McpCapabilityIndex from existing configs/built-ins/catalog/plugins (no second marketplace) | P10 | VERIFIED |
+| SPEC-0050 | 11.4/32.4 | MCP auto-selection: existing first, least privilege, phase-scoped tool exposure, dedup rules (GitHub/Browser/Playwright-vs-DevTools/Figma-vs-Stitch) | P10 | VERIFIED |
+| SPEC-0051 | 11.5/54 | Transport matrix: stdio first-class; Streamable HTTP 2026-07-28 stateless + server/discover + Mcp-Method/Mcp-Name headers; legacy 2025-11-25/2024-11-05 compat; OAuth in headers never query params; loopback+Origin for local | P11 | VERIFIED |
+| SPEC-0052 | 12.1/12.2 | Phone-first environments; honest platform matrix with runtime probes | P10 | VERIFIED |
+| SPEC-0053 | 12.3/12.4/35 | Environment Center: project-aware packs, Prepare Recommended/Choose Packs/Install Selected; reuse AndroidDevManager plan()/installAll(); disk/network/auth disclosure; sequential resumable install; no weights | P10 | VERIFIED |
+| SPEC-0054 | 13 | Resource preflight (storage/RAM/ABI/thermal/battery/network/duplicates) before installs/builds; one heavy job at a time; no auto cache deletion | P10 | VERIFIED |
+| SPEC-0055 | 29 | Capability pack manifest contract (layers, deps, versions, arch/host, auth, network, sizes, health, rollback, agent matrix); states NOT_INSTALLED→…→READY; READY requires verification | P10 | VERIFIED |
+| SPEC-0056 | 30/31 | API engineering packs (contract-first OAS 3.2.1/AsyncAPI 3/GraphQL/proto+Buf; Postman MCP+CLI, Redocly, Schemathesis, k6; security pack Semgrep/OSV/Trivy/ZAP opt-in; honest NOT_SCANNED/SCAN_INCOMPLETE/NO_FINDINGS) | P10 | VERIFIED |
+| SPEC-0057 | 31.4 | Android native pack reuses AndroidDevManager; reconcile android-36 vs SDK 37 discrepancy from source before edits | P10 | VERIFIED |
+| SPEC-0058 | 32.2/32.5 | Curated MCP additions default-disabled with permission groups; all defaults read-only | P10 | VERIFIED |
+| SPEC-0059 | 33 | Worker intelligence: repo reconnaissance skills, Context7 current docs, skills+MCP+CLI recipes, context economy | P10 | VERIFIED |
+| SPEC-0060 | 37–39 | Pack/MCP validation matrix + acceptance tests (idempotent install, failure isolation, checksum gate, resumable repair, honest remote-only labels) | P10 | VERIFIED |
 
 ## Lifecycle, safety, pipeline, UI, contracts (spec §14–§22, §55–§58)
 
 | ID | § | Requirement | Phase | Status |
 |---|---|---|---|---|
-| SPEC-0061 | 14.1 | Durable run ledger (all §14.1 fields); transactional persistence before UI notify | P02/P07 || VERIFIED ||
+| SPEC-0061 | 14.1 | Durable run ledger (all §14.1 fields); transactional persistence before UI notify | P02/P07 | VERIFIED |
 | SPEC-0062 | 14.2/55 | Foreground service for active runs (typed, notified, Stop action); WorkManager only bounded recovery; Android 16 quota honesty; force-stop honesty; idempotent duplicate start (runId+startGeneration) | P13 | OPEN |
-| SPEC-0063 | 15 | Workspace safety: one canonical root, traversal/symlink rejection, stable ids, hash verification, no concurrent conflicting runs, checkpoints before major edits | P03/P07 || VERIFIED ||
-| SPEC-0064 | 16 | Tool risk matrix (READ_ONLY…DESTRUCTIVE/UNKNOWN); unknown ⇒ approval required; min env for stdio MCPs; tool call audit with redaction | P08/P11 || VERIFIED ||
+| SPEC-0063 | 15 | Workspace safety: one canonical root, traversal/symlink rejection, stable ids, hash verification, no concurrent conflicting runs, checkpoints before major edits | P03/P07 | VERIFIED |
+| SPEC-0064 | 16 | Tool risk matrix (READ_ONLY…DESTRUCTIVE/UNKNOWN); unknown ⇒ approval required; min env for stdio MCPs; tool call audit with redaction | P08/P11 | VERIFIED |
 | SPEC-0065 | 17 | Build/test pipeline stages; Android artifact verification fields; assembleDebug alone is not UI proof; COMPLETE only with all mandatory checks passing | P14 | OPEN |
-| SPEC-0066 | 18 | Remote runners optional+explicit; source-upload disclosure (scope/exclusions/retention/cost); no automatic deploy | P10 || VERIFIED ||
+| SPEC-0066 | 18 | Remote runners optional+explicit; source-upload disclosure (scope/exclusions/retention/cost); no automatic deploy | P10 | VERIFIED |
 | SPEC-0067 | 19/57 | UI screens: Home, Project Profile, Model Policy, Environment Center, Live Task Board, Provider Guardian, Approval Inbox, Artifacts; one primary action; TalkBack/localization/settings-search compliance | P12 | OPEN |
 | SPEC-0068 | 19.2/52.2 | One-trigger button states (Start/Resume/Continue); disabled while unresolved | P12 | OPEN |
-| SPEC-0069 | 20/58 | Data contracts: profile/policy/observation/run-ledger JSON shapes; durable entities §58; additive migrations; no secrets in new stores | P02 || VERIFIED ||
+| SPEC-0069 | 20/58 | Data contracts: profile/policy/observation/run-ledger JSON shapes; durable entities §58; additive migrations; no secrets in new stores | P02 | VERIFIED |
 | SPEC-0070 | 21/61 | Integration map: isolated data/engineering + ui/engineering packages; bridge pkg/engineering only if fitting; no duplicate managers | all | OPEN |
 | SPEC-0071 | 22 | Structured events + observability with redaction; bounded logs on device | P12/P13 | OPEN |
 
@@ -113,17 +113,17 @@ Every requirement keeps its own ID through deduplication (§51.1). Updated per p
 
 | ID | § | Requirement | Phase | Status |
 |---|---|---|---|---|
-| SPEC-0072 | 23.1 | Profile/SAF tests (persist, restart, revoked, traversal, spec≠source, APK-not-source, hash pinning, SAF export) | P03 || VERIFIED ||
-| SPEC-0073 | 23.2 | Model policy tests (exact category→route; no name equivalence; alias only in map; strict refuses unlisted; backupModels cannot override; actionable policy error; policy versioning) | P05 || VERIFIED ||
-| SPEC-0074 | 23.3 | Same-model failover tests (rate-limit→same-model route; auth→same-model only; exhaustion→WAITING_FOR_PROVIDER; reset honored; no blind replay; hard caps ≠ transient; no secrets anywhere) | P05 || VERIFIED ||
-| SPEC-0075 | 23.4 | Adapter tests (next-turn switch; deferred Claude restart; Codex semantics; DSH/AGY honesty; restart reconciliation; no config mutation behind user's back) | P04 || VERIFIED ||
-| SPEC-0076 | 23.5 | Autonomy tests (one run per tap; auto-answer only when authorized; ambiguity pauses; external/destructive/signing always asks; unknown MCP tool requires approval; deny stops and records) | P08 || VERIFIED ||
-| SPEC-0077 | 23.6 | MCP selection tests (reuse, no dup, need-based, transport split, no tokens in URLs, permission-filtered tools) | P11 || VERIFIED ||
-| SPEC-0078 | 23.7/39.4 | Environment tests (installed detection, plan() reuse, sequential/stop/retry, storage gate, existing roots reused, ABI-tested frameworks, iOS/Win remote-only) | P10 || VERIFIED ||
+| SPEC-0072 | 23.1 | Profile/SAF tests (persist, restart, revoked, traversal, spec≠source, APK-not-source, hash pinning, SAF export) | P03 | VERIFIED |
+| SPEC-0073 | 23.2 | Model policy tests (exact category→route; no name equivalence; alias only in map; strict refuses unlisted; backupModels cannot override; actionable policy error; policy versioning) | P05 | VERIFIED |
+| SPEC-0074 | 23.3 | Same-model failover tests (rate-limit→same-model route; auth→same-model only; exhaustion→WAITING_FOR_PROVIDER; reset honored; no blind replay; hard caps ≠ transient; no secrets anywhere) | P05 | VERIFIED |
+| SPEC-0075 | 23.4 | Adapter tests (next-turn switch; deferred Claude restart; Codex semantics; DSH/AGY honesty; restart reconciliation; no config mutation behind user's back) | P04 | VERIFIED |
+| SPEC-0076 | 23.5 | Autonomy tests (one run per tap; auto-answer only when authorized; ambiguity pauses; external/destructive/signing always asks; unknown MCP tool requires approval; deny stops and records) | P08 | VERIFIED |
+| SPEC-0077 | 23.6 | MCP selection tests (reuse, no dup, need-based, transport split, no tokens in URLs, permission-filtered tools) | P11 | VERIFIED |
+| SPEC-0078 | 23.7/39.4 | Environment tests (installed detection, plan() reuse, sequential/stop/retry, storage gate, existing roots reused, ABI-tested frameworks, iOS/Win remote-only) | P10 | VERIFIED |
 | SPEC-0079 | 23.8/39.2 | Build/quality tests (detector fixtures, workspace-only commands, artifact verification, failed tests block COMPLETE, skipped listed, report exactness) | P14 | OPEN |
-| SPEC-0080 | 23.8.1 | Delegation/context tests (compact path envelope; worker reads staged paths itself; content:// rejected in adapter contract; immutable snapshot during run; ledger section-by-section; handoff resume) | P06 || VERIFIED ||
-| SPEC-0081 | 23.8.2 | Phase-gate tests (failed acceptance blocks advance; next-phase only on evidence; inferred recorded; high-risk pauses; no silent policy rewrite) | P07 || VERIFIED ||
-| SPEC-0082 | 23.8.3 | Native control contract tests (prompt≠complete; boundary model switch; hook failure ≠ bypass; Codex schema; NOT_SUPPORTED surfaced) | P04 || VERIFIED ||
+| SPEC-0080 | 23.8.1 | Delegation/context tests (compact path envelope; worker reads staged paths itself; content:// rejected in adapter contract; immutable snapshot during run; ledger section-by-section; handoff resume) | P06 | VERIFIED |
+| SPEC-0081 | 23.8.2 | Phase-gate tests (failed acceptance blocks advance; next-phase only on evidence; inferred recorded; high-risk pauses; no silent policy rewrite) | P07 | VERIFIED |
+| SPEC-0082 | 23.8.3 | Native control contract tests (prompt≠complete; boundary model switch; hook failure ≠ bypass; Codex schema; NOT_SUPPORTED surfaced) | P04 | VERIFIED |
 | SPEC-0083 | 23.9 | Lifecycle tests (kill/reopen each stage; no duplicate mutating commands; force-stop honesty; FGS/WorkManager policy; concurrent-write lockout) | P13 | OPEN |
 
 ## Source audit dispositions (spec §43–§46, §53)
@@ -136,14 +136,14 @@ Every requirement keeps its own ID through deduplication (§51.1). Updated per p
 | SPEC-0087 | 44 | Architecture map honored (MainActivity/AppViewMode/PageOverview/FloatingSwitcher as the real integration points; MainScreen.kt not used) | P12 | OPEN |
 | SPEC-0088 | 45 AUD-001 | targetSdk 28: Play-only blocker; must not block sideload/CI APK builds; unchanged unless separately authorized | P14 | OPEN |
 | SPEC-0089 | 45 AUD-002/003/004 | Review gate: no false PASS (synthetic/could-not-check/prefix), no false DONE at rework exhaustion, exact validated verdict, NEEDS_YOU for unsettled, 12 regression tests §53.3 | P01 | IN_PROGRESS |
-| SPEC-0090 | 45 AUD-005 | takePersistableUriPermission + staging + reselection on revoke | P03 || VERIFIED ||
+| SPEC-0090 | 45 AUD-005 | takePersistableUriPermission + staging + reselection on revoke | P03 | VERIFIED |
 | SPEC-0091 | 45 AUD-006 | ZIP-only ⇒ BLOCKED_MISSING_SUBMODULES + recovery; resolved here via initialized checkout | P00 | VERIFIED |
-| SPEC-0092 | 45 AUD-007 | Cleartext inventory + narrowing without breaking loopback/LAN compatibility | P11 || VERIFIED ||
+| SPEC-0092 | 45 AUD-007 | Cleartext inventory + narrowing without breaking loopback/LAN compatibility | P11 | VERIFIED |
 | SPEC-0093 | 45 AUD-008 | No indefinite WorkManager supervisor; typed FGS + durable state; Android 16 quota | P13 | OPEN |
 | SPEC-0094 | 45 AUD-009/010 | Non-publishing verify workflow; declared Go toolchain for tests | P14 | OPEN |
 | SPEC-0095 | 45 AUD-011 | Navigation registry contract tests (unique stable IDs across surfaces) | P12 | OPEN |
 | SPEC-0096 | 45 AUD-012 | New logic in isolated engineering modules; no legacy mega-file refactors | all | OPEN |
-| SPEC-0097 | 45 AUD-013 | Version-aware MCP transport adapters; no global default transport changes | P11 || VERIFIED ||
+| SPEC-0097 | 45 AUD-013 | Version-aware MCP transport adapters; no global default transport changes | P11 | VERIFIED |
 | SPEC-0098 | 45 AUD-014 | version.json untouched; assembleRelease only in AUTHORIZED_BUILD_RELEASE | P14 | OPEN |
 | SPEC-0099 | 45.1 | Preserve loopback bind/auth/rate limiting, sharedUserId, allowBackup=false; no broadened permissions | all | OPEN |
 | SPEC-0100 | 46 | Capability parity contract: delete-first forbidden; one-owner ops; deep-link not copy; measurable parity; retirement needs approval | all | OPEN |
@@ -152,25 +152,25 @@ Every requirement keeps its own ID through deduplication (§51.1). Updated per p
 
 | ID | § | Requirement | Phase | Status |
 |---|---|---|---|---|
-| SPEC-0101 | 47.1 | Control-plane components (ProjectBindingManager, RunController, SupervisorPolicyEngine, RequirementLedger, InstructionMemory, AdapterRegistry, ModelPolicyResolver+RouteGuardian, EvidenceVault, ApprovalBroker, PackCoordinator, UiState-from-durable-records) | P02–P13 || VERIFIED ||
-| SPEC-0102 | 47.3 | WorkerAdapter contract (probe/startOrAttach/submit/observe/answerPermission/interrupt/resume/capabilities; honest NOT_SUPPORTED; no auto-approve) | P04 || VERIFIED ||
-| SPEC-0103 | 48 | Version-specific worker rules (OpenCode events volatile→resync; Claude hooks supplementary; Codex terminal state only; DSH transport labels insufficient; AGY UNKNOWN quota not 0) | P04 || VERIFIED ||
-| SPEC-0104 | 49.1 | Canonical model identity incl. MODEL_IDENTITY_UNVERIFIED honesty | P05 || VERIFIED ||
-| SPEC-0105 | 49.2 | Same-model route-only failover (identity re-read after switch; PAUSED_MODEL_ROUTE with route labels, no token values) | P05 || VERIFIED ||
-| SPEC-0106 | 49.3 | Quota truth: official APIs/headers only; dimensions separate; UNKNOWN/ESTIMATED with basis; no fabricated countdown | P05 || VERIFIED ||
-| SPEC-0107 | 50.1 | Profile binds independently name/id/source/spec/worker/policy/targets/host/instructions/checkpoint; no path-from-filename | P03 || VERIFIED ||
-| SPEC-0108 | 50.2 | SAF flow details (grants, staging manifest URI+path+hash+timestamp, traversal guards, SOURCE_ACCESS_NOT_PERSISTENT) | P03 || VERIFIED ||
-| SPEC-0109 | 50.3 | Worker path validation before bootstrap (readable spec, writable root, in-workspace, hash unchanged, not AntiGem's own repo by accident, submodule state reported) | P03/P06 || VERIFIED ||
-| SPEC-0110 | 51.1 | Requirement ledger fields (immutable ids, section anchors, category, affected modules, acceptance, status ladder, evidence hashes, reviewer outcome, waiver) | P06 || VERIFIED ||
+| SPEC-0101 | 47.1 | Control-plane components (ProjectBindingManager, RunController, SupervisorPolicyEngine, RequirementLedger, InstructionMemory, AdapterRegistry, ModelPolicyResolver+RouteGuardian, EvidenceVault, ApprovalBroker, PackCoordinator, UiState-from-durable-records) | P02–P13 | VERIFIED |
+| SPEC-0102 | 47.3 | WorkerAdapter contract (probe/startOrAttach/submit/observe/answerPermission/interrupt/resume/capabilities; honest NOT_SUPPORTED; no auto-approve) | P04 | VERIFIED |
+| SPEC-0103 | 48 | Version-specific worker rules (OpenCode events volatile→resync; Claude hooks supplementary; Codex terminal state only; DSH transport labels insufficient; AGY UNKNOWN quota not 0) | P04 | VERIFIED |
+| SPEC-0104 | 49.1 | Canonical model identity incl. MODEL_IDENTITY_UNVERIFIED honesty | P05 | VERIFIED |
+| SPEC-0105 | 49.2 | Same-model route-only failover (identity re-read after switch; PAUSED_MODEL_ROUTE with route labels, no token values) | P05 | VERIFIED |
+| SPEC-0106 | 49.3 | Quota truth: official APIs/headers only; dimensions separate; UNKNOWN/ESTIMATED with basis; no fabricated countdown | P05 | VERIFIED |
+| SPEC-0107 | 50.1 | Profile binds independently name/id/source/spec/worker/policy/targets/host/instructions/checkpoint; no path-from-filename | P03 | VERIFIED |
+| SPEC-0108 | 50.2 | SAF flow details (grants, staging manifest URI+path+hash+timestamp, traversal guards, SOURCE_ACCESS_NOT_PERSISTENT) | P03 | VERIFIED |
+| SPEC-0109 | 50.3 | Worker path validation before bootstrap (readable spec, writable root, in-workspace, hash unchanged, not AntiGem's own repo by accident, submodule state reported) | P03/P06 | VERIFIED |
+| SPEC-0110 | 51.1 | Requirement ledger fields (immutable ids, section anchors, category, affected modules, acceptance, status ladder, evidence hashes, reviewer outcome, waiver) | P06 | VERIFIED |
 | SPEC-0111 | 51.2 | Evidence levels distinguished; VERIFIED only with real acceptance checks | all | OPEN |
-| SPEC-0112 | 52.1 | Run states DRAFT→…→COMPLETED + paused/blocked set; COMPLETED only when all non-waived VERIFIED | P07 || VERIFIED ||
-| SPEC-0113 | 52.3 | Autonomous answers bounded by profile/spec/source/safe defaults; pause list for destructive/security/secret/upload/spend/sign/publish/model-substitution | P07/P08 || VERIFIED ||
+| SPEC-0112 | 52.1 | Run states DRAFT→…→COMPLETED + paused/blocked set; COMPLETED only when all non-waived VERIFIED | P07 | VERIFIED |
+| SPEC-0113 | 52.3 | Autonomous answers bounded by profile/spec/source/safe defaults; pause list for destructive/security/secret/upload/spend/sign/publish/model-substitution | P07/P08 | VERIFIED |
 | SPEC-0114 | 53.2 | Typed ReviewOutcome; strict PASS; NEEDS_YOU for failure/invalid/exhaustion; accept-with-known-issues distinct record; growth only for valid outcomes; review attempts durable | P01 | IN_PROGRESS |
 | SPEC-0115 | 53.3 | The 12 review-gate regression tests | P01 | VERIFIED (local JUnitCore: OK (12 tests)) |
-| SPEC-0116 | 54.2/54.3 | MCP 2026-07-28 behaviors (stateless, _meta fields, server/discover, headers, SSE-or-JSON, input_required, cancellation, ttlMs, no legacy fallback after structured errors) | P11 || VERIFIED ||
-| SPEC-0117 | 54.4 | AndroidLocalBridgeServer evaluated as its own server impl; loopback+Origin; no direct LAN exposure | P11 || VERIFIED ||
+| SPEC-0116 | 54.2/54.3 | MCP 2026-07-28 behaviors (stateless, _meta fields, server/discover, headers, SSE-or-JSON, input_required, cancellation, ttlMs, no legacy fallback after structured errors) | P11 | VERIFIED |
+| SPEC-0117 | 54.4 | AndroidLocalBridgeServer evaluated as its own server impl; loopback+Origin; no direct LAN exposure | P11 | VERIFIED |
 | SPEC-0118 | 55 | Android lifecycle rules (process death reconcile, no duplicate mutating commands, reboot user-resume only, crash reattach, notification Stop idempotent) | P13 | OPEN |
-| SPEC-0119 | 56 | Complete development-hub capability contract incl. pack manifest as verified contract + phone-first host routing | P10 || VERIFIED ||
+| SPEC-0119 | 56 | Complete development-hub capability contract incl. pack manifest as verified contract + phone-first host routing | P10 | VERIFIED |
 | SPEC-0120 | 57.3 | Mobile UX requirements (sticky status/stop, timeline, log views, state separation, offline mode, accessibility, settings search) | P12 | OPEN |
 
 ## Delivery (spec §60, §62, §63)
