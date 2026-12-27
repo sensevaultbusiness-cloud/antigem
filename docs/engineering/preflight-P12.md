@@ -85,7 +85,25 @@ available + swap) cannot provide that under the memory-safe 2g profile.
 
 Attempt 3 (tuned, detached): `:app:compileDebugKotlin` with
 `-Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=768m -XX:+UseG1GC"` launched detached
-(setsid+nohup) with a completion watcher — result to be appended below.
+(setsid+nohup) with a completion watcher.
+
+**Attempt 3 result (2026-12-28, log `p12-compile-tuned.log`): `BUILD FAILED in 22m 46s` — but the
+tuned profile completes the full app Kotlin compile** (vs 0 outputs after ~2 h 15 min under
+2g/SerialGC; during the tuned compile the daemon held ~2.2 GB RSS + ~2.1 GB swap). The failure
+is real compile errors, not a resource blocker — the compile-capability blocker is LIFTED.
+
+The 9 errors were in files never compiled before (the 5 WorkerAdapter implementations and the
+P01 TaskEngine rewrite import Android classes, so the pure-Kotlin harness never compiled them):
+
+- 5×: each adapter's constructor default referenced the backend class name (its companion
+  object, or a non-existent companion for Agy) instead of a backend instance. **Fix:** the
+  backend is now a required constructor parameter; the adapters are registered with the
+  canonical `ChatViewModel` backend instances in `ChatViewModel.init` (no second backend is
+  ever constructed; `AntiGemApplication`'s no-arg registration removed).
+- `OpenCodeWorkerAdapter.kt:42` — unresolved `runCatchingOp`. **Fix:** the file's own `op` helper.
+- `TaskEngine.kt:167` — `.take()` on a nullable `(d.question ?: t.question)`. **Fix:** `.orEmpty()`.
+
+Rebuild of the fixed sources in progress; result to be appended.
 
 ## Local pure-Kotlin harness (works)
 Full phase suite (13 test classes) via
@@ -94,9 +112,10 @@ This is how the P00–P11 and the P12 domain slice (SPEC-0095) were verified.
 
 ## Conclusion for P12
 Under the memory-safe 2g/SerialGC profile the app Kotlin compile does not complete even in 2 h
-(0 class files after ~2 h 15 min; GC-thrash: RSS pinned at the heap cap). P12 full
-(EngineeringScreen.kt + Dashboard, ProjectBinding, RequirementLedger, WorkerStatus,
-ModelPolicy, EnvironmentCenter, EvidenceViewer, Approval panels; MainActivity/AppViewMode/
-PageOverview/FloatingSwitcherWidget wiring; new localization strings) is therefore BLOCKED on
-this host unless the tuned 4g/G1 attempt completes. The domain slice (navigation registry
-contract, SPEC-0095) is VERIFIED. Do not fake the UI build or APK hashes.
+(0 class files after ~2 h 15 min; GC-thrash: RSS pinned at the heap cap). With the tuned
+4g + G1GC profile the full app compile completes in ~23 min (heavy swap, but real) — the host
+is capable of locally verifying Android UI changes with ~25-minute compile cycles.
+P12 full (EngineeringScreen.kt + panels; MainActivity/AppViewMode/PageOverview/
+FloatingSwitcherWidget wiring; new localization strings) is therefore unblocked, iterating
+compile-fix cycles on the tuned profile. The domain slice (navigation registry contract,
+SPEC-0095) is VERIFIED. Do not fake the UI build or APK hashes.

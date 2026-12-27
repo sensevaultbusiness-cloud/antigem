@@ -36,12 +36,12 @@ None.
 ## Next pending step
 
 P12 (full) — Engineering UI and navigation integration (ui/engineering screens, MainActivity/
-PageOverview/FloatingSwitcherWidget wiring, new localization strings). BLOCKED on this host:
-`:app:compileDebugKotlin` produced 0 class files in 25 min (attempt 1) and in ~2 h 15 min
-(attempt 2, memory-safe 2g/SerialGC profile; GC-thrash with RSS pinned at the heap cap).
-A tuned detached attempt (4g + G1GC) is running; result goes into
-`docs/engineering/preflight-P12.md`. The P12 domain slice (SPEC-0095 navigation registry)
-is complete and verified.
+PageOverview/FloatingSwitcherWidget wiring, new localization strings). The 2g/SerialGC profile
+cannot compile the app at all (0 class files in 2 h 15 min), but the tuned 4g+G1GC profile
+completes the full app compile in ~23 min (`BUILD FAILED in 22m 46s` with 9 real compile errors
+in never-compiled files — see `docs/engineering/preflight-P12.md`); those 9 errors are fixed
+and a rebuild is iterating. The P12 domain slice (SPEC-0095 navigation registry) is complete
+and verified.
 
 Resume from: the phase suite build script at
 `/data/user/0/ai.antigem/files/usr/tmp/opencode/harness/compile-phases.sh`, or on CI via the
