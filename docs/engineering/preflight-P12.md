@@ -103,7 +103,14 @@ P01 TaskEngine rewrite import Android classes, so the pure-Kotlin harness never 
 - `OpenCodeWorkerAdapter.kt:42` — unresolved `runCatchingOp`. **Fix:** the file's own `op` helper.
 - `TaskEngine.kt:167` — `.take()` on a nullable `(d.question ?: t.question)`. **Fix:** `.orEmpty()`.
 
-Rebuild of the fixed sources in progress; result to be appended.
+Rebuild attempt 3b (launched 03:59 IST, log `p12-compile-tuned2.log`): never got past the task
+announcement — the entire process family (gradlew client 22262, daemon 27779, and even the
+trivial 60 s watcher loop) died simultaneously at ~04:01 IST with no compile errors, exceptions
+or result line logged, and 0 class files. A memory killer would not take a 1 MB sleep-loop
+watcher with it; the concurrent AntiGem tool-catalog reload confirms an **environment/app
+restart killed the whole process tree** — an infrastructure kill, not a compile failure.
+Relaunched as attempt 3c (client 26136, log `p12-compile-tuned3.log`) with a fresh watcher;
+result to be appended.
 
 ## Local pure-Kotlin harness (works)
 Full phase suite (13 test classes) via
