@@ -37,9 +37,11 @@ None.
 
 P12 (full) — Engineering UI and navigation integration (ui/engineering screens, MainActivity/
 PageOverview/FloatingSwitcherWidget wiring, new localization strings). BLOCKED on this host:
-`:app:compileDebugKotlin` did not finish within 25 min (killed by timeout; no OOM), host RAM
-≈1.2 GB vs ≈6 GB needed. Preflight record: `docs/engineering/preflight-P12.md`. The P12 domain
-slice (SPEC-0095 navigation registry) is complete and verified.
+`:app:compileDebugKotlin` produced 0 class files in 25 min (attempt 1) and in ~2 h 15 min
+(attempt 2, memory-safe 2g/SerialGC profile; GC-thrash with RSS pinned at the heap cap).
+A tuned detached attempt (4g + G1GC) is running; result goes into
+`docs/engineering/preflight-P12.md`. The P12 domain slice (SPEC-0095 navigation registry)
+is complete and verified.
 
 Resume from: the phase suite build script at
 `/data/user/0/ai.antigem/files/usr/tmp/opencode/harness/compile-phases.sh`, or on CI via the
