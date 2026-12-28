@@ -145,6 +145,13 @@ No live approval inbox events occurred (no run executed on a device).
   (HEAD `05be5a6c` vs origin `1a5123a`) after a host-side restore; recovered with a verified
   fast-forward (`git merge --ff-only origin/stage0-closure`; ancestry checked first; no work lost —
   all P12/P13/P14 commits were already on origin).
+- AUTHORIZED_BUILD_RELEASE workflow YAML syntax error — present since its first commit `1a5123a`:
+  the unquoted step name `Authorization record (§0.1: actor, …)` contains a raw `: `, which YAML
+  cannot parse inside a plain scalar. GitHub rejected the file on every push (failed 0-second runs
+  52243569626, 52248057174, 52251492496 — "workflow file issue"). Found at closure with
+  actionlint v1.7.12 ("mapping values are not allowed in this context"), fixed by quoting the name;
+  all repo workflows now pass `actionlint` (exit 0). This did not affect any CI verification
+  (ci.yml parses independently and all its runs are green).
 
 ## Known defects / residual risk / honest blockers
 

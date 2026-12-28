@@ -27,7 +27,7 @@ jobs:
     # on any other ref is refused before any step executes.
     if: github.ref == 'refs/heads/stage0-closure'
     steps:
-      - name: Authorization record (§0.1: actor, workflow, commit, branch, scope)
+      - name: "Authorization record (§0.1: actor, workflow, commit, branch, scope)"
         run: |
           echo "AUTHORIZED_BUILD_RELEASE run record"
           echo "  authorizing actor : ${{ github.actor }}"
