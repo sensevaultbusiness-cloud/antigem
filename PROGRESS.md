@@ -33,24 +33,53 @@
 - P12 (domain slice): navigation registry contract (EngineeringPages.kt: stable page ids —
   legacy ids + Engineering ids, unique across surfaces; saved-switcher id validation) +
   EngineeringPagesTest (5 tests).
+- P13: engineering run foreground service + bounded recovery — data/engineering/runner/
+  RunForegroundService.kt (typed specialUse FGS with PROPERTY_SPECIAL_USE_FGS_SUBTYPE in the manifest,
+  own low-importance channel, Stop action cancels the run through the controller as a legal persisted
+  transition, durable-state sync on every start, service-lifetime 60s refresh — never a WorkManager
+  loop) + RunReconcileWorker.kt (the only WorkManager use for runs: ONE one-shot unique-name KEEP job
+  at app start; never rescheduled; not expedited — quota-honest) + UI sync after every run action.
+  VERIFIED by CI run 52243017906 (android 23m39s: unit suite incl. RunSupervisorTest idempotency/
+  reconcile/transition tests + both APKs + signature/alignment; go 1m23s). Device runtime behavior
+  (notification appearance, kill/reopen): NOT_RUN — no device pool.
+- P14 (part 1): `.github/workflows/stage0-closure.yml` — the AUTHORIZED_BUILD_RELEASE workflow
+  (dispatch-only, allowlisted branch, authorization record, CI-identical build/verify pipeline,
+  honest device-NOT_RUN record; never publishes/tags/deploys/force-pushes/changes versions) +
+  `docs/engineering/RELEASE.md` (portable handoff: clone/submodule/SDK/JDK/signing steps, AUD-001/
+  AUD-014 scoping, install/rollback, honest NOT_RUN list).
+- P14 (closure): ledger closure with executed evidence (appendix in requirement-ledger.md; 121 VERIFIED /
+  1 BLOCKED / 1 OPEN of 123), PROGRESS + final-report rewritten in the §63 format, dispatch-limitation
+  recorded (HTTP 422 until the file reaches the default branch), workstation DB milestone recorded.
 
-Evidence (all executed on this host via the standalone kotlinc 2.5.0 + JUnit 4.13.2 harness;
-full suite in one clean build): `OK (93 tests)` — plus CI `:app:testDebugUnitTest` green
-(tests + both APK builds + signature/alignment verification on runs 52210294101, 52230519253, 52238412482).
+Evidence (all executed):
+- Local harness (standalone kotlinc 2.5.0 + JUnit 4.13.2, full suite in one clean build):
+  `bash /data/user/0/ai.antigem/files/usr/tmp/opencode/harness/compile-phases.sh` → `OK (93 tests)`, exit 0
+  (re-run at closure). Compose/Android-importing files are excluded from the harness by design.
+- CI `:app:testDebugUnitTest` + assembleDebug + assembleRelease + apksigner + zipalign + SHA-256 green
+  on runs 52210294101, 52230519253, 52238412482 (P12 full), 52243017906 (P13); both APKs retained as
+  scoped internal artifacts each run. `gh run watch <id> --exit-status` exit 0 for both P12 and P13 runs.
+- Closure audits (commands + outputs in final-report.md): no tags on origin, no publish step executed,
+  version.json untouched, build files unchanged since baseline, targetSdk 28 intact, manifest diff =
+  engineering service block only, diff scan clean of secrets.
 
 ## In progress
 
-None.
+None. (The closure docs commit's own CI run is the last verification; watch it with
+`gh run watch <id> --exit-status --interval 120`.)
 
 ## Next pending step
 
-P13 — Android foreground lifecycle and recovery: data/engineering/runner/RunForegroundService.kt
-(typed specialUse foreground service, own notification channel, Stop action, durable-state sync on
-every start, bounded one-shot WorkManager reconcile at app start — no periodic loop, quota-honest),
-manifest declaration with PROPERTY_SPECIAL_USE_FGS_SUBTYPE, UI wiring (ensure() after run actions),
-and the reconcile worker. Local Gradle is environmentally BLOCKED (docs/engineering/preflight-P12.md);
-CI (run ~28 min/push) is the verifier. Then P14 (CI verify.yml/AUTHORIZED_BUILD_RELEASE audit + final
-docs + source handoff bundle).
+Handoff items (in order):
+1. Merge `stage0-closure` into `main` (owner action) — this also activates the dispatchable
+   AUTHORIZED_BUILD_RELEASE workflow (GitHub ignores workflow_dispatch on non-default branches;
+   dispatch attempt today: HTTP 422, recorded).
+2. Owner dispatches "stage0-closure (AUTHORIZED_BUILD_RELEASE)" on the allowlisted ref to produce the
+   explicit authorization-record run (identical pipeline to the green ci.yml runs already executed).
+3. Attach an authorized ADB device/emulator and run the device matrix (SPEC-0083 lifecycle tests:
+   kill/reopen each stage, force-stop honesty, FGS/WorkManager runtime policy; device smoke of the P12
+   UI and the P13 notification/Stop behavior). Until then device tests stay NOT_RUN — never PASS.
+4. Close SPEC-0120 (OPEN): the remaining mobile-UX clauses — timeline view, run log view, offline-mode
+   presentation, engineering rows in settings search.
 
-Resume from: this file, docs/engineering/final-report.md, and the CI watcher pattern
-(`gh run watch <id> --exit-status --interval 120` in background).
+Resume from: this file, docs/engineering/final-report.md, docs/engineering/requirement-ledger.md
+(closure appendix), docs/engineering/RELEASE.md.

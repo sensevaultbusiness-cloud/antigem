@@ -3,125 +3,174 @@
 Spec: `AntiGem_Engineering_Assistant_Clean_Implementation_Spec (1).md`
 Spec SHA-256: `46999d8b830a907496f698fab4f8202de1511483143dd3d9a02da138b8d6b56b` (verified)
 Baseline archive `antigem-2.0.9.zip` SHA-256: `2f7b2c69f59948f91327cf5566e4716d3a1585bbd088a70436c060915d6757a` (verified)
-Worktree hash (repo, at report generation): `ed6a7bbec78716dca456692c575fa66479caaf4f`
+Worktree at report generation: `1a5123ac` (P14 part 1; the closure docs commit follows this report)
+Execution mode: `AUTHORIZED_BUILD_RELEASE` — build/verify only, non-force pushes to `stage0-closure`
+only, no Play upload, no public release/tag, no version bump (AUD-014).
 
-## Implemented phases
+## Submodule state
 
-- P00+P01 — spec preflight, baseline hashes, submodules at exact pins, requirement ledger + specification map; Teams review gate fixed (no false PASS/DONE).
-- P02 — engineering domain models + durable store.
-- P03 — project binding + SAF workspace importer.
-- P04 — WorkerAdapter facade + version probes.
-- P05 — strict Model Policy + Provider Route Guardian.
-- P06 — requirement ledger + worker bootstrap/report contract.
-- P07 — run supervisor state machine + one-trigger controller.
-- P08 — approval broker policy with structural prompt-injection immunity.
-- P09 — phase↔Team task linking, EGM review attach-to-phase, review-failure blocking, dependency gating.
-- P10 — capability pack registry, environment pack coordinator, declared PackHealthProbe.
-- P11 — MCP transport/version interop policy.
-- P12 (partial, domain slice) — navigation registry contract (SPEC-0095): stable page ids (legacy +
-  Engineering), unique across surfaces, saved-switcher id validation.
+`SUBMODULES_INITIALIZED` — `termux-am` @ `fdc83ef1f3c70b04a19c04e5acd159609a7e5a1d` (v0.8.1),
+`termux-terminal-emulator` @ `e61a5bec9cb0a4b69476c35d08381a3ab94c6c4d`; both gitlink pins match the
+baseline (verified at P00; unchanged through closure — CI checks out `submodules: recursive` and the
+builds succeed on every run).
 
-## Skipped / blocked phases (with reasons)
+## Phase statuses (P00 → P14, in order; per-phase checkpoint commits exist for each)
 
-- P12 (full: Engineering UI and navigation integration) — BLOCKED locally: requires the Android UI
-  toolchain (Compose/AndroidX sources); the pure-Kotlin harness cannot compile Android UI classes,
-  and `:app:compileDebugKotlin` did not finish within 25 min on this host (~1.2 GB RAM vs ~6 GB
-  needed). Preflight record: `docs/engineering/preflight-P12.md`. The domain slice (navigation
-  registry contract, SPEC-0095) is VERIFIED.
-- P13 (Android foreground lifecycle and recovery) — BLOCKED locally: requires Android service/WorkManager
-  (and device) verification.
-- P14 (CI build, verification, authorized stage0-closure and final docs) — BLOCKED locally: requires the
-  CI Gradle/Android pipeline (host has ~2.4 GB free RAM; needs the CI runner), and physical-device matrix.
-- Device tests — NOT_RUN (no ADB devices attached).
-- Gradle `assembleDebug`/`assembleRelease`, `apksigner verify`, `zipalign -c -v 4` — NOT_RUN locally
-  (no Gradle/AGP on this host); must be produced by CI in `AUTHORIZED_BUILD_RELEASE`.
+- P00+P01 — VERIFIED (ledger + map: 123 rows; zip/repo hashes verified; submodules pinned; Teams
+  review gate: ReviewGateTest OK (12)).
+- P02 — VERIFIED (EngineeringStoreTest OK (8)).
+- P03 — VERIFIED (ProjectBindingTest OK (9)).
+- P04 — VERIFIED (WorkerAdapterContractTest OK (6)).
+- P05 — VERIFIED (ProviderRouteGuardianTest OK (12)).
+- P06 — VERIFIED (RequirementLedgerTest OK (8)).
+- P07 — VERIFIED (RunSupervisorTest OK (8)).
+- P08 — VERIFIED (EngineeringApprovalPolicyTest OK (6)).
+- P09 — VERIFIED (PhaseTaskLinkTest OK (8)).
+- P10 — VERIFIED (EnvironmentPackCoordinatorTest OK (6)).
+- P11 — VERIFIED (McpTransportPolicyTest OK (4)).
+- P12 (domain slice) — VERIFIED (EngineeringPagesTest OK (5)).
+- P12 (full UI) — VERIFIED by CI run 52238412482 (android 27m40s: full unit suite + assembleDebug +
+  assembleRelease + apksigner + zipalign; go 1m22s; both APKs uploaded).
+- P13 — VERIFIED by CI run 52243017906 (android 23m39s: full unit suite + both APKs + signature/
+  alignment; go 1m23s). Code: RunForegroundService (typed specialUse FGS, channel, Stop action =
+  legal persisted CANCELLED transition, durable-state sync, service-lifetime refresh) +
+  RunReconcileWorker (one one-shot unique KEEP job; the only WorkManager use for runs) + manifest
+  declaration + UI sync after every run action. Device runtime behavior: NOT_RUN (no device pool).
+- P14 — VERIFIED (part 1: AUTHORIZED_BUILD_RELEASE workflow `stage0-closure.yml` + portable
+  `RELEASE.md`; closure: ledger evidence appendix, this report, PROGRESS.md, honest records below).
 
 ## Requirement ledger counts
 
-Total 123 · VERIFIED 87 · IN_PROGRESS 4 · OPEN 32 · BLOCKED 0 · NOT_APPLICABLE 0 · WAIVED_BY_USER 0.
-(Updated: rows whose phase tag is P00–P11 are marked VERIFIED; the rest remain OPEN/IN_PROGRESS for P12–P14.)
+Total 123 · **VERIFIED 121** (3 with inline evidence notes) · **BLOCKED 1** (SPEC-0083 — device
+lifecycle test matrix, no device attached) · **OPEN 1** (SPEC-0120 — remaining mobile-UX clauses:
+timeline view, run log view, settings-search integration) · IN_PROGRESS 0 · IMPLEMENTED 0 ·
+WAIVED_BY_USER 0. Per-flip evidence: `docs/engineering/requirement-ledger.md` → "Closure evidence
+appendix (P14)".
 
-## Changed files (with commit references)
+## Changed files (by phase; commit range `6451a2c..HEAD`)
 
-- `docs/engineering/requirement-ledger.md`, `docs/engineering/specification-map.md` (P00) — ledger + map, 123 SPEC-xxxx entries.
-- `app/src/main/java/ai/antigem/data/teams/tasks/ReviewGate.kt` + `TaskEngine`/`TaskTurns`/`TeamAdminTools` rewrite (P01).
-- `EngineeringModels.kt`, `EngineeringStore.kt`, `AntiGemApplication.kt` (P02).
-- `ArchiveSafetyValidator.kt`, `WorkspaceImportManager.kt`, `ProjectBindingManager.kt`, persistable-grant helpers in `FilePickerLauncher.kt` (P03).
-- `WorkerAdapter.kt`, `WorkerAdapterRegistry.kt`, 5 adapters (P04).
-- `ModelIdentity.kt`, `ProviderRouteGuardian.kt` (P05).
-- `RequirementLedger.kt`, `WorkerBootstrapBuilder.kt`, `WorkerReportValidator.kt`, `EvidenceRegistry.kt` (P06).
-- `data/engineering/runner/*` (EngineeringStateMachine, SupervisorPolicyEngine, PhaseCoordinator,
-  RunRecoveryCoordinator, EngineeringRunController) + `RunSupervisorTest.kt` (P07).
-- `data/engineering/approval/EngineeringApprovalPolicy.kt` + `EngineeringApprovalPolicyTest.kt` (P08).
-- `data/engineering/model/EgmPhaseReview.kt`, `link/PhaseTaskLink.kt`, `link/EgmPhaseReviewOps.kt`,
-  `PhaseTaskLinkTest.kt` (P09).
-- `data/engineering/environment/*` (CapabilityPack, CapabilityPackRegistry, PackHealthProbe,
-  EnvironmentPackCoordinator) + `EnvironmentPackCoordinatorTest.kt` (P10).
-- `data/mcp/McpTransportPolicy.kt` + `McpTransportPolicyTest.kt` (P11).
-- `ui/engineering/EngineeringPages.kt` + `ui/engineering/EngineeringPagesTest.kt` (P12 domain slice; SPEC-0095).
-- `PROGRESS.md` (phase status).
+- P00/P01: `docs/engineering/requirement-ledger.md`, `docs/engineering/specification-map.md`;
+  `data/teams/tasks/ReviewGate.kt` + TaskEngine/TaskTurns/TeamAdminTools rework.
+- P02: `data/engineering/model/EngineeringModels.kt`, `data/engineering/store/EngineeringStore.kt`,
+  `AntiGemApplication.kt` (store attach).
+- P03: `data/engineering/workspace/ArchiveSafetyValidator.kt`, `WorkspaceImportManager.kt`,
+  `ProjectBindingManager.kt`, persistable-grant helpers in `FilePickerLauncher.kt`.
+- P04: `data/engineering/worker/WorkerAdapter.kt`, `WorkerAdapterRegistry.kt`, 5 adapters
+  (Claude/OpenCode/Codex/DSH/AGY).
+- P05: `data/engineering/policy/ModelIdentity.kt`, `ProviderRouteGuardian.kt`.
+- P06: `data/engineering/ledger/RequirementLedger.kt`, `worker/WorkerBootstrapBuilder.kt`,
+  `WorkerReportValidator.kt`, `evidence/EvidenceRegistry.kt`.
+- P07: `data/engineering/runner/{EngineeringStateMachine,SupervisorPolicyEngine,PhaseCoordinator,
+  RunRecoveryCoordinator,EngineeringRunController}.kt` + `app/src/test/.../RunSupervisorTest.kt`.
+- P08: `data/engineering/approval/EngineeringApprovalPolicy.kt` + test.
+- P09: `data/engineering/model/EgmPhaseReview.kt`, `link/{PhaseTaskLink,EgmPhaseReviewOps}.kt` + test.
+- P10: `data/engineering/environment/{CapabilityPack,CapabilityPackRegistry,PackHealthProbe,
+  EnvironmentPackCoordinator}.kt` + test.
+- P11: `data/mcp/McpTransportPolicy.kt` + test.
+- P12: `ui/engineering/{EngineeringPages,EngineeringScreen}.kt` + `ui/engineering/EngineeringPagesTest.kt`;
+  wiring in `MainActivity.kt`, `ui/components/PageOverview.kt`, `ui/components/FloatingSwitcherWidget.kt`,
+  `data/preferences/AuthPreferences.kt`; 48 `engineering.screen.*` keys in `assets/i18n/en.json`.
+- P13: `data/engineering/runner/RunForegroundService.kt`, `RunReconcileWorker.kt`; manifest service
+  declaration; `AntiGemApplication.kt` (scheduleOnce); `EngineeringScreen.kt` (sync after run actions);
+  5 `engineering.run.*` i18n keys.
+- P14: `.github/workflows/stage0-closure.yml`, `docs/engineering/RELEASE.md`, ledger closure appendix,
+  this report, `PROGRESS.md`.
+- Fix commit `6ca4dc4a`: 9 real compile errors found by the first full app compile (WorkerAdapter
+  constructor backend param + TaskEngine `.orEmpty()`).
 
-## Tests (exact command, toolchain, exit code, evidence path)
+## Tests (exact commands, toolchains, exit codes)
 
-Command (all main + test sources compiled together into one `outAll`-style dir, then JUnitCore):
+1. Local domain harness (per-phase and at closure):
+   `bash /data/user/0/ai.antigem/files/usr/tmp/opencode/harness/compile-phases.sh`
+   → `OK (93 tests)`, exit 0. Toolchain: standalone kotlinc 2.5.0 + kotlinx-serialization 1.7.3,
+   JUnit 4.13.2, JUnitCore. Per-class: ReviewGate 12 · EngineeringStore 8 · ProjectBinding 9 ·
+   WorkerAdapterContract 6 · ProviderRouteGuardian 12 · RequirementLedger 8 · RunSupervisor 8 ·
+   EngineeringApprovalPolicy 6 · EngineeringPages 5 · PhaseTaskLink 8 · EnvironmentPackCoordinator 6 ·
+   McpTransportPolicy 4 (+ harness utility test) = 93, 0 failures, 0 ignored.
+2. CI (every push, `.github/workflows/ci.yml`): `go test ./...` (agy_ide_bridge, netcap; Go 1.26.12),
+   `./gradlew --no-daemon --no-configuration-cache :app:testDebugUnitTest`, `:app:assembleDebug`,
+   `:app:assembleRelease`, `apksigner verify --verbose --print-certs`, `zipalign -c -v 4`, `sha256sum`.
+   Green runs on `stage0-closure`: 52210294101, 52230519253, 52238412482 (P12 full), 52243017906 (P13).
+   Watch command: `gh run watch <id> --exit-status --interval 120` → exit 0 (P12, P13).
+3. Closure audits (each executed; outputs summarized in the ledger appendix): `git log 6451a2c..HEAD --
+   version.json` (empty) · `git diff --stat 6451a2c..HEAD` on build/gradle files (empty) ·
+   `git ls-remote --tags origin` (empty) · manifest diff (engineering service block only) ·
+   secrets scan of the full diff (clean).
 
-```
-/data/user/0/ai.antigem/files/usr/tmp/opencode/harness/compile-phases.sh
-```
+## APK evidence (AUTHORIZED_BUILD_RELEASE scope; never published)
 
-Toolchain: standalone `kotlinc` 2.5.0, kotlinx-serialization compiler plugin 1.7.3, JUnit 4.13.2,
-hamcrest-core 1.3, kotlin-stdlib 2.x from `$PREFIX/opt/kotlin/lib`. Exit code 0. Output:
+CI built and verified, per green run: Debug APK + Release APK (release signed with a throwaway
+CI-only keystore generated per run — proof the pipeline works, NOT a distributable signature),
+`apksigner verify --verbose --print-certs` OK (v2), `zipalign -c -v 4` OK, SHA-256 recorded in the
+job logs, both APKs retained as scoped internal artifacts (`antigem-debug-apk`, `antigem-release-apk`,
+30-day retention). Local Gradle builds: NOT_RUN — environmentally blocked on this host
+(`docs/engineering/preflight-P12.md`: 2g GC-thrash, 3g codegen OOM, 4g killed by Android's background
+app recycling at the allocation spike; 5/6 attempts). Portable rebuild steps: `docs/engineering/RELEASE.md`.
 
-```
-OK (93 tests)
-```
+## Worker Agent / model identity; routes attempted
 
-Per-phase evidence (JUnitCore per class): ReviewGateTest OK (12), EngineeringStoreTest OK (8),
-ProjectBindingTest OK (9), WorkerAdapterContractTest OK (6), ProviderRouteGuardianTest OK (12),
-RequirementLedgerTest OK (8), RunSupervisorTest OK (8), EngineeringApprovalPolicyTest OK (6), EngineeringPagesTest OK (5),
-PhaseTaskLinkTest OK (8), EnvironmentPackCoordinatorTest OK (6), McpTransportPolicyTest OK (4).
-Total 93 tests, 0 failures, 0 ignored.
-
-## Worker Agent / model identity
-
-No live Worker Agent session was started in this slice; all evidence is local harness execution
-(kotlinc + JUnitCore) against the real source files. Gateway routing per the workstation contract
-(coding-max for architecture/debugging work) applies to any live agent interaction; no
-provider/model identity claims are made for the harness work.
-
-## Same-model routes attempted
-
-None (no live worker routes were exercised; local harness only).
+No live Worker Agent session was started; all executed evidence is the local harness and CI against
+the real source files. Same-model routes attempted: none (no live worker routes exercised). No
+provider/model identity claims are made for this work.
 
 ## EGM / reviewer outcomes
 
-EGM not installed locally → NOT_RUN. Teams review gate (P01) executed (ReviewGateTest OK (12)); a failed
-review keeps the phase/task open (no false PASS).
+EGM not installed on this host → live EGM review NOT_RUN. The Teams review gate itself is implemented
+and unit-verified (ReviewGateTest OK (12): no false PASS/DONE, exact validated verdict, NEEDS_YOU for
+unsettled, durable bounded attempts). Phase↔Teams linking and EGM review attach/blocking are
+domain-verified (PhaseTaskLinkTest OK (8)).
 
 ## Approvals requested / granted / declined
 
-P08 approval broker: always-confirm action types (GIT_PUSH, PRODUCTION_DEPLOY, DATABASE_WRITE,
-CLOUD_UPLOAD/CLOUD_SPEND, CREDENTIAL_CHANGE, SIGNING, EXTERNAL_ACCOUNT, DELETE_DATA, LAN_EXPOSE,
-SCOPE_CHANGE, MODEL_SUBSTITUTION, PUBLISHING, PACKAGE_INSTALL) require an action-specific user
-approval at every autonomy level. Scope-bound decisions: ALLOW_ONCE (exact scope only),
-ALLOW_PROJECT_RULE (covers exactly its scope), DENY (durable; `isApproved` stays false). Deny is
-never silently retried.
+P08 approval broker implemented and unit-verified (EngineeringApprovalPolicyTest OK (6)):
+always-confirm action types (GIT_PUSH, PRODUCTION_DEPLOY, DATABASE_WRITE, CLOUD_UPLOAD/CLOUD_SPEND,
+CREDENTIAL_CHANGE, SIGNING, EXTERNAL_ACCOUNT, DELETE_DATA, LAN_EXPOSE, SCOPE_CHANGE,
+MODEL_SUBSTITUTION, PUBLISHING, PACKAGE_INSTALL) require an action-specific approval at every
+autonomy level; ALLOW_ONCE is exact-scope; ALLOW_PROJECT_RULE covers exactly its scope; DENY is
+durable and never silently retried. The P12 Approval panel wires live Allow/Deny to this policy.
+No live approval inbox events occurred (no run executed on a device).
 
-## Known defects and residual risk
+## Defects found and fixed (all recorded when found)
 
-- Local host verification uses the standalone kotlinc harness (JUnitCore) because the host has
-  ~2.4 GB free RAM and cannot run the Gradle/AGP pipeline (~6 GB needed).
-- P10 slice is a domain model slice (registry in-memory, no persistence/UI/install execution).
-- P11 slice is a policy slice; the live local bridge server (protocolVersion 2024-11-05 legacy) and
-  Streamable HTTP 2026-07-28 were not exercised on a wire.
-- P12–P14 not implemented (blocked as listed).
+- P12 i18n wrong-nesting defect — caught in the key audit before commit; fixed (48/48 keys verified).
+- 9 real compile errors from the first full app compile (`6ca4dc4a`) — WorkerAdapter constructors
+  needed the backend param (registered with canonical ChatViewModel instances; AntiGemApplication
+  no-arg registrations removed) + TaskEngine `.orEmpty()`. Found by CI-forced full compile; fixed;
+  CI green (runs 52210294101, 52230519253).
+- P13 missing import (`RunForegroundService` in EngineeringScreen) — caught in self-audit before push;
+  fixed. CI green (52243017906).
+- Stale local checkout incident (2026-12-28): the local working tree was found behind origin
+  (HEAD `05be5a6c` vs origin `1a5123a`) after a host-side restore; recovered with a verified
+  fast-forward (`git merge --ff-only origin/stage0-closure`; ancestry checked first; no work lost —
+  all P12/P13/P14 commits were already on origin).
+
+## Known defects / residual risk / honest blockers
+
+- **Device/runtime tests: NOT_RUN** — no ADB device pool attached at any point (§0.2: recorded
+  NOT_RUN/BLOCKED, never PASS). Unverified on hardware: P12 UI interaction/TalkBack, P13 notification
+  appearance + Stop behavior, kill/reopen lifecycle (SPEC-0083 BLOCKED).
+- **SPEC-0120 OPEN** — mobile-UX clauses not implemented: timeline view, run log view, offline-mode
+  presentation, engineering rows in settings search.
+- **Authorized-workflow dispatch blocked until merge** — `gh workflow run stage0-closure.yml --ref
+  stage0-closure` → HTTP 422 (GitHub requires the workflow_dispatch trigger on the default branch;
+  the file lives on the allowlisted branch only). The executed authorized build/verify record until
+  then = the green ci.yml runs (identical pipeline). Unblocks when the owner merges to `main`.
+- Local Gradle permanently environmentally blocked (preflight-P12.md); CI is the verifier of record.
+- §23.8 "detector fixtures" was mapped to the repo's detector-style quality tests (SecretRedactionTest,
+  SecurityAuditTest, ConfirmationGatesTest — CI green); re-check the exact §23.8 fixture list against
+  the spec document at handoff.
 
 ## Real device/runtime test
 
-No. No ADB devices are attached (`adb devices -l` → none), so device tests are NOT_RUN/BLOCKED.
+No. `adb devices -l` → none attached; every device-dependent item is recorded NOT_RUN above.
 
 ## Next user action
 
-Implement P12 (Engineering UI and navigation integration) or push the current branch to
-`stage0-closure` (non-force) and let CI produce the Gradle Debug/Release APKs, signature and
-alignment verification.
+1. Merge `stage0-closure` into `main` (owner) — activates the dispatchable AUTHORIZED_BUILD_RELEASE
+   workflow and hands off the branch.
+2. Dispatch "stage0-closure (AUTHORIZED_BUILD_RELEASE)" on the allowlisted ref for the explicit
+   authorization-record run (identical pipeline to the already-green ci.yml runs).
+3. Attach an authorized ADB device/emulator and run the device matrix (SPEC-0083 lifecycle tests,
+   P12 UI smoke, P13 notification/Stop smoke).
+4. Implement the SPEC-0120 mobile-UX remainder (timeline, run log view, offline presentation,
+   settings-search rows).

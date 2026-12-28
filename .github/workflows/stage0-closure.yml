@@ -10,6 +10,12 @@ name: stage0-closure (AUTHORIZED_BUILD_RELEASE)
 # or any app version metadata change. Regular pushes keep using ci.yml (the repository's
 # established non-publishing verification); this workflow is the explicitly authorized
 # build-and-verify record for the stage0-closure gate.
+#
+# ACTIVATION NOTE (verified 2026-12-28): GitHub honors workflow_dispatch only when the workflow
+# file exists on the DEFAULT branch. This file lives on the allowlisted stage0-closure branch only
+# (pushes are restricted to it), so dispatching before the merge to main fails with
+# HTTP 422 "Workflow does not have 'workflow_dispatch' trigger". Until that merge, the executed
+# authorized build/verify record is the green ci.yml runs on stage0-closure (identical pipeline).
 
 on:
   workflow_dispatch:

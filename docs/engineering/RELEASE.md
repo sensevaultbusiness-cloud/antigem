@@ -16,6 +16,16 @@ explicit project-owner dispatch on the allowlisted branch only; identical build/
 the authorization record (actor, workflow, commit, branch, permitted scope) and the honest
 device-tests-NOT_RUN record. It never publishes, tags, deploys, force-pushes, or changes versions.
 
+**Known activation limitation (recorded honestly):** GitHub only honors a `workflow_dispatch` trigger
+when the workflow file exists on the repository's default branch. `stage0-closure.yml` lives on the
+`stage0-closure` branch only (pushes are allowlisted to that branch), so a dispatch attempt today
+fails with `HTTP 422: Workflow does not have 'workflow_dispatch' trigger` (executed and recorded,
+2026-12-28). The workflow activates as soon as the owner merges `stage0-closure` to `main` (or adds
+the file to `main`); until then, the executed authorized build/verify record is the green CI runs on
+`stage0-closure` (identical pipeline): 52210294101, 52230519253, 52238412482, 52243017906 — each
+built Debug+Release APKs, verified signature/alignment/SHA-256, and retained them as scoped internal
+artifacts, with `version.json` untouched.
+
 ## Building the Release APK on another machine (no re-debugging needed)
 
 Requirements: JDK 21 (Temurin), Android SDK with `platforms;android-37.0`, `platforms;android-37.1`,
