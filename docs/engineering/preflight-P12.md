@@ -116,10 +116,17 @@ after `:app:compileDebugKotlin` started, exactly when the 4g heap's allocation s
 consistent with Android's lmkd killing the app process group under memory pressure (it kills the
 entire UID, which a setsid detach cannot escape).
 
-Attempt 3d (launched 06:18 IST, client 3132, log `p12-compile-tuned4.log`): same detached setup but
-with `-Xmx3g -XX:+UseG1GC` — the compile's observed live set is ≈2.2 GB, so 3g keeps headroom
-while shrinking the allocation spike that attracts the killer. Keeping the app in the foreground
-raises its oom_score_adj protection; result to be appended.
+Attempt 3d (launched 06:18 IST, `-Xmx3g -XX:+UseG1GC`, log `p12-compile-tuned4.log`): **ran the
+full 59m 28s and failed with a Kotlin backend codegen OOM** — `CompilationException: Back-end (JVM)
+Internal error: Couldn't transform method node … "Not enough memory to run compilation" — 0 class
+files. Notably this 3g run survived the whole hour without an lmkd kill (a moderate footprint is
+environmentally safe), but 3g is below the compile's requirement: **4g is the minimum heap that
+completes the compile** (attempt 3: 22m 46s; 3g: OOM at 59m 28s; 2g: GC-thrash with 0 output past
+2 h 15 m).
+
+Attempt 3e (launched 07:2x IST into a freshly-cleaned 4.1 GB-available window — all daemons
+stopped first, log `p12-compile-tuned5.log`): the proven 4g/G1 profile, detached, watcher attached;
+result to be appended. Keeping the app in the foreground raises its oom_score_adj protection.
 
 ## Local pure-Kotlin harness (works)
 Full phase suite (13 test classes) via
