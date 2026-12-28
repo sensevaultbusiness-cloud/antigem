@@ -549,6 +549,18 @@
                 android:value="Wireless debugging pairing code entry" />
         </service>
 
+        <!-- The Engineering Assistant's run service (P13): keeps the active run's durable state visible
+             and recoverable across screen navigation and process death; its Stop action cancels the run
+             through the run controller (a legal, persisted state-machine transition). -->
+        <service
+            android:name="ai.antigem.data.engineering.runner.RunForegroundService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Engineering Assistant run supervision and recovery" />
+        </service>
+
         <!-- Shizuku hands its binder to the app through this provider (ADB Connect → Shizuku) -->
         <provider
             android:name="rikka.shizuku.ShizukuProvider"

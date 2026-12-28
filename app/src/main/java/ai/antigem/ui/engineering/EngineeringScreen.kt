@@ -6,6 +6,7 @@ import ai.antigem.data.engineering.environment.DeclaredPackHealthProbe
 import ai.antigem.data.engineering.model.EngineeringProjectProfile
 import ai.antigem.data.engineering.model.RunStatus
 import ai.antigem.data.engineering.runner.EngineeringRunController
+import ai.antigem.data.engineering.runner.RunForegroundService
 import ai.antigem.data.engineering.runner.EngineeringStateMachine
 import ai.antigem.data.engineering.store.EngineeringStore
 import ai.antigem.data.engineering.worker.WorkerAdapterRegistry
@@ -126,6 +127,7 @@ private fun EngineeringDashboard(
     val pendingApprovals = remember(revision) { store.loadApprovals().requests.count { it.decision == null } }
     val profile = profiles.firstOrNull { it.active } ?: profiles.firstOrNull()
     val liveRun = profile?.let { p -> runs.firstOrNull { it.projectId == p.projectId && it.status !in EngineeringStateMachine.TERMINAL } }
+    val context = androidx.compose.ui.platform.LocalContext.current
     LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp)) {
         item {
             Text(
@@ -143,11 +145,11 @@ private fun EngineeringDashboard(
                 val controller = remember { EngineeringRunController(store) }
                 if (liveRun == null) {
                     Button(onClick = {
-                        controller.start(profile.projectId); onChanged()
+                        controller.start(profile.projectId); RunForegroundService.sync(context); onChanged()
                     }) { Text(L.engineering.screen.start) }
                 } else if (liveRun.status in EngineeringStateMachine.PAUSED) {
                     Button(onClick = {
-                        controller.transition(liveRun.runId, RunStatus.READY); onChanged()
+                        controller.transition(liveRun.runId, RunStatus.READY); RunForegroundService.sync(context); onChanged()
                     }) {
                         Text(
                             if (liveRun.status == RunStatus.PAUSED_APPROVAL || liveRun.status == RunStatus.PAUSED_MODEL_ROUTE)
@@ -158,10 +160,10 @@ private fun EngineeringDashboard(
                 } else {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         TextButton(onClick = {
-                            controller.transition(liveRun.runId, RunStatus.PAUSED_USER_INPUT); onChanged()
+                            controller.transition(liveRun.runId, RunStatus.PAUSED_USER_INPUT); RunForegroundService.sync(context); onChanged()
                         }) { Text(L.engineering.screen.pause) }
                         TextButton(onClick = {
-                            controller.transition(liveRun.runId, RunStatus.CANCELLED); onChanged()
+                            controller.transition(liveRun.runId, RunStatus.CANCELLED); RunForegroundService.sync(context); onChanged()
                         }) { Text(L.engineering.screen.stop) }
                     }
                 }

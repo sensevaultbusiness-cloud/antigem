@@ -103,6 +103,9 @@ class AntiGemApplication : Application(), coil.ImageLoaderFactory, androidx.work
         // the Engineering Assistant's durable store (project profiles, run ledger, requirement records) under
         // app-private storage; quarantines (never erases) documents from a newer schema (spec §58)
         ai.antigem.data.engineering.store.EngineeringStore.attach(java.io.File(filesDir, "engineering"))
+        // P13: one bounded, non-periodic reconcile that restores the run notification after process death;
+        // quota-honest (a deferred job simply waits — the UI re-syncs the service on the next run action)
+        ai.antigem.data.engineering.runner.RunReconcileWorker.scheduleOnce(this)
         // the Worker Agent facade (spec §47.1): the adapters are registered with the canonical backend
         // instances when ChatViewModel creates them (ui/chat/ChatViewModel.init) — no second backend is
         // constructed, and every unwired operation stays an explicit NotSupported

@@ -11761,7 +11761,12 @@
     "engineering.screen.pending": "Pending",
     "engineering.screen.allowOnce": "Allow once",
     "engineering.screen.allowProjectRule": "Allow as project rule",
-    "engineering.screen.deny": "Deny"
+    "engineering.screen.deny": "Deny",
+    "engineering.run.channelName": "Engineering run",
+    "engineering.run.channelDescription": "Shows while an Engineering Assistant run is active",
+    "engineering.run.notificationTitle": "Engineering Assistant",
+    "engineering.run.notificationText": "{project}: {status}",
+    "engineering.run.stopRun": "Stop run"
   },
   "notes": {
     "settings.language.aiOff": "Segmented button: the agent picks its reply language",

@@ -21,13 +21,22 @@
   (PhaseTaskLink, EgmPhaseReview, EgmPhaseReviewOps; 8 tests).
 - P10: capability pack registry, environment pack coordinator, declared PackHealthProbe (4 files; 6 tests).
 - P11: MCP transport/version interop policy (McpTransportPolicy; 4 tests).
-- P12 (partial, domain slice): navigation registry contract (EngineeringPages.kt: stable page ids —
-  legacy ids + Engineering ids, unique across surfaces; saved-switcher id validation). Full Compose UI
-  (EngineeringScreen + panels, MainActivity/PageOverview/FloatingSwitcherWidget wiring) is BLOCKED
-  locally (no Compose/Android toolchain); registered id test: EngineeringPagesTest (5 tests).
+- P12 (full): Engineering UI — ui/engineering/EngineeringScreen.kt (dashboard with the real one-trigger
+  via EngineeringRunController: Start/Resume/Continue/Pause/Stop; ProjectBinding, RequirementLedger,
+  WorkerStatus (probeAll), ModelPolicy, EnvironmentCenter, EvidenceViewer, Approval panels with live
+  Allow/Deny wired to the P08 policy); MainActivity (AppViewMode.ENGINEERING + requested-mode route +
+  content Box + onNavigateToEngineering + switcher map), PageOverview (tile + project-title status),
+  FloatingSwitcherWidget (param + selection/icon/contentDesc), AuthPreferences (legacy lists gain
+  engineering), en.json (48 engineering.screen.* keys; wrong-nesting defect found and fixed in audit).
+  VERIFIED by CI run 52238412482 (android 27m40s: tests + assembleDebug + assembleRelease + apksigner
+  + zipalign, both APKs uploaded; go 1m22s).
+- P12 (domain slice): navigation registry contract (EngineeringPages.kt: stable page ids —
+  legacy ids + Engineering ids, unique across surfaces; saved-switcher id validation) +
+  EngineeringPagesTest (5 tests).
 
 Evidence (all executed on this host via the standalone kotlinc 2.5.0 + JUnit 4.13.2 harness;
-full suite in one clean build): `OK (93 tests)`.
+full suite in one clean build): `OK (93 tests)` — plus CI `:app:testDebugUnitTest` green
+(tests + both APK builds + signature/alignment verification on runs 52210294101, 52230519253, 52238412482).
 
 ## In progress
 
@@ -35,15 +44,13 @@ None.
 
 ## Next pending step
 
-P12 (full) — Engineering UI and navigation integration (ui/engineering screens, MainActivity/
-PageOverview/FloatingSwitcherWidget wiring, new localization strings). Local Gradle compilation
-is environmentally blocked (documented in `docs/engineering/preflight-P12.md`: 2g GC-thrash,
-3g codegen OOM, 4g killed by Android recycling the backgrounded app at the spike — 5/6
-attempts). **CI verifies the full pipeline instead** (run 52230519253 on HEAD `8bc7a04`:
-testDebugUnitTest + assembleDebug + assembleRelease + apksigner + zipalign all green, both
-APKs uploaded; the 9-error fix from the P04/P01 files is CI-verified). P12 full is being
-implemented now with ~31-minute CI verification cycles per push.
+P13 — Android foreground lifecycle and recovery: data/engineering/runner/RunForegroundService.kt
+(typed specialUse foreground service, own notification channel, Stop action, durable-state sync on
+every start, bounded one-shot WorkManager reconcile at app start — no periodic loop, quota-honest),
+manifest declaration with PROPERTY_SPECIAL_USE_FGS_SUBTYPE, UI wiring (ensure() after run actions),
+and the reconcile worker. Local Gradle is environmentally BLOCKED (docs/engineering/preflight-P12.md);
+CI (run ~28 min/push) is the verifier. Then P14 (CI verify.yml/AUTHORIZED_BUILD_RELEASE audit + final
+docs + source handoff bundle).
 
-Resume from: the phase suite build script at
-`/data/user/0/ai.antigem/files/usr/tmp/opencode/harness/compile-phases.sh`, or on CI via the
-repository's established Gradle/Android verification.
+Resume from: this file, docs/engineering/final-report.md, and the CI watcher pattern
+(`gh run watch <id> --exit-status --interval 120` in background).

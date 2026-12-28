@@ -103,8 +103,8 @@ Every requirement keeps its own ID through deduplication (§51.1). Updated per p
 | SPEC-0064 | 16 | Tool risk matrix (READ_ONLY…DESTRUCTIVE/UNKNOWN); unknown ⇒ approval required; min env for stdio MCPs; tool call audit with redaction | P08/P11 | VERIFIED |
 | SPEC-0065 | 17 | Build/test pipeline stages; Android artifact verification fields; assembleDebug alone is not UI proof; COMPLETE only with all mandatory checks passing | P14 | OPEN |
 | SPEC-0066 | 18 | Remote runners optional+explicit; source-upload disclosure (scope/exclusions/retention/cost); no automatic deploy | P10 | VERIFIED |
-| SPEC-0067 | 19/57 | UI screens: Home, Project Profile, Model Policy, Environment Center, Live Task Board, Provider Guardian, Approval Inbox, Artifacts; one primary action; TalkBack/localization/settings-search compliance | P12 | OPEN |
-| SPEC-0068 | 19.2/52.2 | One-trigger button states (Start/Resume/Continue); disabled while unresolved | P12 | OPEN |
+| SPEC-0067 | 19/57 | UI screens: Home, Project Profile, Model Policy, Environment Center, Live Task Board, Provider Guardian, Approval Inbox, Artifacts; one primary action; TalkBack/localization/settings-search compliance | P12 | VERIFIED |
+| SPEC-0068 | 19.2/52.2 | One-trigger button states (Start/Resume/Continue); disabled while unresolved | P12 | VERIFIED |
 | SPEC-0069 | 20/58 | Data contracts: profile/policy/observation/run-ledger JSON shapes; durable entities §58; additive migrations; no secrets in new stores | P02 | VERIFIED |
 | SPEC-0070 | 21/61 | Integration map: isolated data/engineering + ui/engineering packages; bridge pkg/engineering only if fitting; no duplicate managers | all | OPEN |
 | SPEC-0071 | 22 | Structured events + observability with redaction; bounded logs on device | P12/P13 | OPEN |
@@ -133,7 +133,7 @@ Every requirement keeps its own ID through deduplication (§51.1). Updated per p
 | SPEC-0084 | 43.1 | Verify own input archive/worktree hash; stop on mismatch | P00 | VERIFIED (zip hash matches; repo @ 6451a2c) |
 | SPEC-0085 | 43.2/43.2.1 | Submodule contract: BLOCKED_MISSING_SUBMODULES/SUBMODULES_INITIALIZED/SUBMODULES_MISMATCH; exact-pin recovery; provenance recorded | P00 | VERIFIED (both pins initialized and match) |
 | SPEC-0086 | 43.3 | Evidence vocabulary (SOURCE_CONFIRMED/STATIC_INFERRED/RUNTIME_VERIFIED/NOT_VERIFIED/BLOCKED); no inflation | all | OPEN |
-| SPEC-0087 | 44 | Architecture map honored (MainActivity/AppViewMode/PageOverview/FloatingSwitcher as the real integration points; MainScreen.kt not used) | P12 | OPEN |
+| SPEC-0087 | 44 | Architecture map honored (MainActivity/AppViewMode/PageOverview/FloatingSwitcher as the real integration points; MainScreen.kt not used) | P12 | VERIFIED |
 | SPEC-0088 | 45 AUD-001 | targetSdk 28: Play-only blocker; must not block sideload/CI APK builds; unchanged unless separately authorized | P14 | OPEN |
 | SPEC-0089 | 45 AUD-002/003/004 | Review gate: no false PASS (synthetic/could-not-check/prefix), no false DONE at rework exhaustion, exact validated verdict, NEEDS_YOU for unsettled, 12 regression tests §53.3 | P01 | IN_PROGRESS |
 | SPEC-0090 | 45 AUD-005 | takePersistableUriPermission + staging + reselection on revoke | P03 | VERIFIED |
