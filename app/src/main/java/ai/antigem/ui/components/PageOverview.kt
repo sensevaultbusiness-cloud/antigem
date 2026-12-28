@@ -281,6 +281,7 @@ private fun overviewPage(id: String): OverviewPage? = when (id.lowercase()) {
     "private" -> OverviewPage("private", AppViewMode.PRIVATE_SPACE, L.privateSpace.title, Icons.Outlined.Shield)
     "network" -> OverviewPage("network", AppViewMode.NETWORK, L.netcap.ui.title, Icons.Outlined.SwapVert)
     "teams" -> OverviewPage("teams", AppViewMode.TEAMS, L.common.teams, Icons.Outlined.Groups)
+    "engineering" -> OverviewPage("engineering", AppViewMode.ENGINEERING, L.engineering.screen.title, Icons.Outlined.Apps)
     else -> null
 }
 
@@ -1069,6 +1070,11 @@ private fun pageStatus(
             if (st.capturing) L.netcap.ui.overviewCapturing(st.flows) else L.netcap.screen.notCapturing,
             live = st.capturing
         )
+    }
+    "engineering" -> {
+        // the bound project's title, read once from the durable store (the store is attached at app start)
+        val profiles = remember { runCatching { ai.antigem.data.engineering.store.EngineeringStore.attached().loadProfiles().profiles }.getOrNull() }
+        PageStatus(profiles?.firstOrNull { it.active }?.title?.takeIf { it.isNotBlank() } ?: L.engineering.screen.title)
     }
     else -> PageStatus("")
 }

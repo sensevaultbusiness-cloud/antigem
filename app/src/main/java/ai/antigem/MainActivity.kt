@@ -45,7 +45,9 @@ enum class AppViewMode {
     /** The Network Interceptor: capture apps' traffic, inspect, edit and resend (kept once opened, like Run) */
     NETWORK,
     /** Teams: AI members and their chats (docs/teams), kept once opened */
-    TEAMS
+    TEAMS,
+    /** Engineering Assistant UI (ui/engineering): dashboard + project/requirements/worker/model policy/environment/evidence/approval panels */
+    ENGINEERING
 } 
 
 class MainActivity : ComponentActivity() {
@@ -227,6 +229,7 @@ class MainActivity : ComponentActivity() {
                     "FILES" -> AppViewMode.FILES
                     "RUN" -> AppViewMode.RUN
                     "TEAMS" -> AppViewMode.TEAMS
+                    "ENGINEERING" -> AppViewMode.ENGINEERING
                     "NETWORK" -> if (ai.antigem.data.netcap.NetcapFeature.isActive(this@MainActivity)) AppViewMode.NETWORK else AppViewMode.CHAT
                     else -> AppViewMode.CHAT
                 }
@@ -945,6 +948,31 @@ class MainActivity : ComponentActivity() {
                                     }
                                 }
 
+                                // The Engineering Assistant page (ui/engineering): composed once opened, then kept
+                                var hasEverOpenedEngineering by remember { mutableStateOf(false) }
+                                if (currentViewMode == AppViewMode.ENGINEERING) hasEverOpenedEngineering = true
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .graphicsLayer {
+                                            val isVisible = currentViewMode == AppViewMode.ENGINEERING
+                                            alpha = if (isVisible) 1f else 0f
+                                            translationX = if (isVisible) 0f else 20000f
+                                        }
+                                        .pageSnapshotSource(AppViewMode.ENGINEERING, pageOverviewInUse)
+                                        .hiddenWhileOffscreen(currentViewMode == AppViewMode.ENGINEERING && !showPageOverview)
+                                ) {
+                                    if (hasEverOpenedEngineering) {
+                                        ai.antigem.ui.engineering.EngineeringScreen(
+                                            isVisible = currentViewMode == AppViewMode.ENGINEERING,
+                                            onClose = {
+                                                currentViewMode =
+                                                    if (previousViewMode == AppViewMode.ENGINEERING) AppViewMode.CHAT else previousViewMode
+                                            }
+                                        )
+                                    }
+                                }
+
                                 // Private Space (passwords, keys, private notes): composed only while it is the page shown, so nothing of
                                 // it exists off screen, and never pictured for the page overview (PageSnapshots skips it)
                                 if (currentViewMode == AppViewMode.PRIVATE_SPACE) {
@@ -1031,6 +1059,7 @@ class MainActivity : ComponentActivity() {
                                         "private" -> AppViewMode.PRIVATE_SPACE
                                         "network" -> AppViewMode.NETWORK
                                         "teams" -> AppViewMode.TEAMS
+                                        "engineering" -> AppViewMode.ENGINEERING
                                         else -> null
                                     }
                                     when {
@@ -1119,6 +1148,10 @@ class MainActivity : ComponentActivity() {
                                     onNavigateToTeams = {
                                         previousViewMode = currentViewMode
                                         currentViewMode = AppViewMode.TEAMS
+                                    },
+                                    onNavigateToEngineering = {
+                                        previousViewMode = currentViewMode
+                                        currentViewMode = AppViewMode.ENGINEERING
                                     },
                                     onNavigateBack = switcherNavigateBack,
                                     onPositionSaved = { x, y ->
