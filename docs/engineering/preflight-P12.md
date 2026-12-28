@@ -132,7 +132,14 @@ builds survived their full length (2g: 2 h 15 m until my client timeout; 3g: 59 
 real codegen OOM) while three of four 4g runs died within minutes of the compile's allocation
 spike — consistent with Android killing the backgrounded app under the pressure the 4g spike
 creates (a UID-level kill that setsid cannot escape). Keeping the app in the foreground (screen
-on, app open) protects it; that is the main practical mitigation. Attempt 3f relaunched at 4g.
+on, app open) protects it; that is the main practical mitigation.
+
+Attempt 3f (launched 08:03 IST, log `p12-compile-tuned6.log`): **killed the same way** — log ends
+at the `:app:compileDebugKotlin` announcement at 08:04, 0 class files, watcher dead, and the
+extension host restarted again at 09:01:24 (fresh `~/extension-host.log`). Fourth consecutive
+4g attempt killed at the spike while the app was backgrounded; the 9-error fix (commit
+`6ca4dc4`) therefore remains CI-pending for its full-compile verification. Attempt 3g
+relaunched at 4g (log `p12-compile-tuned7.log`).
 
 ## Local pure-Kotlin harness (works)
 Full phase suite (13 test classes) via
