@@ -109,8 +109,17 @@ trivial 60 s watcher loop) died simultaneously at ~04:01 IST with no compile err
 or result line logged, and 0 class files. A memory killer would not take a 1 MB sleep-loop
 watcher with it; the concurrent AntiGem tool-catalog reload confirms an **environment/app
 restart killed the whole process tree** — an infrastructure kill, not a compile failure.
-Relaunched as attempt 3c (client 26136, log `p12-compile-tuned3.log`) with a fresh watcher;
-result to be appended.
+Relaunched as attempt 3c (client 26136, log `p12-compile-tuned3.log`): **killed the same way**
+~05:28–05:29 IST — the whole process tree restarted (PID counter reset; client, daemon 26177 and
+the watcher all died together, no compile errors, 0 class files). Both 3b and 3c died ~1–2 minutes
+after `:app:compileDebugKotlin` started, exactly when the 4g heap's allocation spike hits —
+consistent with Android's lmkd killing the app process group under memory pressure (it kills the
+entire UID, which a setsid detach cannot escape).
+
+Attempt 3d (launched 06:18 IST, client 3132, log `p12-compile-tuned4.log`): same detached setup but
+with `-Xmx3g -XX:+UseG1GC` — the compile's observed live set is ≈2.2 GB, so 3g keeps headroom
+while shrinking the allocation spike that attracts the killer. Keeping the app in the foreground
+raises its oom_score_adj protection; result to be appended.
 
 ## Local pure-Kotlin harness (works)
 Full phase suite (13 test classes) via
