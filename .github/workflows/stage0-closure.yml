@@ -1,0 +1,116 @@
+name: stage0-closure (AUTHORIZED_BUILD_RELEASE)
+
+# AUTHORIZED_BUILD_RELEASE (spec §0.1, §62.17): this workflow is enabled only by an explicit
+# project-owner dispatch on the allowlisted branch. Permitted here and nothing else:
+#   - Kotlin + Go test suites on their declared toolchains,
+#   - Debug and Release APK builds with package/signature/alignment/SHA-256 verification,
+#   - retention of the resulting APKs as scoped, internal CI artifacts (never publication).
+# NEVER permitted by this workflow: Google Play upload/submission, public release/tag,
+# production deployment, force-push or branch deletion, credential creation/rotation,
+# or any app version metadata change. Regular pushes keep using ci.yml (the repository's
+# established non-publishing verification); this workflow is the explicitly authorized
+# build-and-verify record for the stage0-closure gate.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  authorized-build-release:
+    runs-on: ubuntu-latest
+    # §0.1 allowlist: the authorized build runs on the stage0-closure branch only — a dispatch
+    # on any other ref is refused before any step executes.
+    if: github.ref == 'refs/heads/stage0-closure'
+    steps:
+      - name: Authorization record (§0.1: actor, workflow, commit, branch, scope)
+        run: |
+          echo "AUTHORIZED_BUILD_RELEASE run record"
+          echo "  authorizing actor : ${{ github.actor }}"
+          echo "  workflow         : ${{ github.workflow }} (run ${{ github.run_id }})"
+          echo "  source commit    : ${{ github.sha }}"
+          echo "  branch           : ${{ github.ref_name }} (allowlisted)"
+          echo "  permitted        : Debug+Release APK build/verification; scoped artifact retention"
+          echo "  not permitted    : Play upload, public release/tag, prod deploy, force-push, version changes"
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive # required submodules must initialize (spec §62.15); a failed init blocks the build
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.12'
+      - name: Go tests (declared toolchain)
+        run: |
+          (cd agy_ide_bridge && go test ./...)
+          (cd netcap && go test ./...)
+      - name: Build prebuilt bridge and netcap (arm64)
+        run: |
+          PREBUILT=/home/runner/antigem-prebuilt
+          mkdir -p "$PREBUILT"
+          (cd agy_ide_bridge && CGO_ENABLED=0 GOOS=android GOARCH=arm64 go build -ldflags="-s -w" -o "$PREBUILT/bridge_arm64" main.go)
+          # static Linux/arm64 build of the bridge for the Ubuntu chroot (buildAgyIdeBridgeLinux)
+          (cd agy_ide_bridge && CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -ldflags="-s -w" -o "$PREBUILT/bridge_linux" main.go)
+          VERSION=$(python3 -c "import json;print(json.load(open('netcap/release.json'))['version'])")
+          (cd netcap && CGO_ENABLED=0 GOOS=android GOARCH=arm64 go build -trimpath -buildvcs=false -ldflags="-s -w -X antigem/netcap/cli.Version=$VERSION" -o "$PREBUILT/netcap_arm64" ./cmd/netcap)
+          echo "ORG_GRADLE_PROJECT_antigemPrebuiltDir=$PREBUILT" >> $GITHUB_ENV
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools platforms;android-37.0 platforms;android-37.1 build-tools;37.0.0
+      # Release signing is env-driven (app/build.gradle.kts reads ANTIGEM_KEYSTORE /
+      # ANTIGEM_KEYSTORE_PASSWORD / ANTIGEM_KEY_ALIAS / ANTIGEM_KEY_PASSWORD). This run
+      # generates a throwaway CI keystore; its values are never printed and never reused.
+      - name: Release signing keystore (CI-only)
+        run: |
+          KS="$RUNNER_TEMP/antigem-release.jks"
+          keytool -genkeypair -v -keystore "$KS" -alias antigem -keyalg RSA -keysize 2048 -validity 10000 -storepass ci-only -keypass ci-only -dname "CN=AntiGem CI"
+          echo "ANTIGEM_KEYSTORE=$KS" >> "$GITHUB_ENV"
+          echo "ANTIGEM_KEYSTORE_PASSWORD=ci-only" >> "$GITHUB_ENV"
+          echo "ANTIGEM_KEY_ALIAS=antigem" >> "$GITHUB_ENV"
+          echo "ANTIGEM_KEY_PASSWORD=ci-only" >> "$GITHUB_ENV"
+      - name: Unit tests (Kotlin)
+        run: ./gradlew --no-daemon --no-configuration-cache :app:testDebugUnitTest
+      - name: Debug APK
+        run: ./gradlew --no-daemon --no-configuration-cache :app:assembleDebug
+      - name: Release APK
+        run: ./gradlew --no-daemon --no-configuration-cache :app:assembleRelease
+      - name: Verify Debug APK (apksigner + zipalign + SHA-256)
+        run: |
+          export PATH="$ANDROID_HOME/build-tools/37.0.0:$PATH"
+          DEBUG_APK=$(find app/build/outputs/apk/debug -name "*.apk" -type f | head -1)
+          echo "=== Debug APK: $DEBUG_APK ==="
+          ls -lh "$DEBUG_APK"
+          apksigner verify --verbose --print-certs "$DEBUG_APK"
+          zipalign -c -v 4 "$DEBUG_APK"
+          sha256sum "$DEBUG_APK" | tee "$RUNNER_TEMP/debug-apk.sha256"
+      - name: Verify Release APK (apksigner + zipalign + SHA-256)
+        run: |
+          export PATH="$ANDROID_HOME/build-tools/37.0.0:$PATH"
+          RELEASE_APK=$(find app/build/outputs/apk/release -name "*.apk" -type f | head -1)
+          echo "=== Release APK (CI-only throwaway keystore — NOT a distributable release signature): $RELEASE_APK ==="
+          ls -lh "$RELEASE_APK"
+          apksigner verify --verbose --print-certs "$RELEASE_APK"
+          zipalign -c -v 4 "$RELEASE_APK"
+          sha256sum "$RELEASE_APK" | tee "$RUNNER_TEMP/release-apk.sha256"
+      - name: Artifact identity record (§63)
+        run: |
+          echo "=== AUTHORIZED_BUILD_RELEASE artifact identity ==="
+          cat "$RUNNER_TEMP/debug-apk.sha256"
+          cat "$RUNNER_TEMP/release-apk.sha256"
+      - name: Device smoke tests — honest NOT_RUN (§0.2)
+        run: |
+          echo "Physical-device smoke/test matrix: NOT_RUN"
+          echo "This runner has no authorized USB/wireless-ADB device pool attached;"
+          echo "per spec §0.2 device tests are recorded NOT_RUN/BLOCKED, never PASS."
+      - name: Upload Debug APK (scoped internal artifact — not publication)
+        uses: actions/upload-artifact@v4
+        with:
+          name: antigem-debug-apk-authorized
+          path: app/build/outputs/apk/debug/*.apk
+          retention-days: 30
+      - name: Upload Release APK (scoped internal artifact — not publication)
+        uses: actions/upload-artifact@v4
+        with:
+          name: antigem-release-apk-authorized
+          path: app/build/outputs/apk/release/*.apk
+          retention-days: 30

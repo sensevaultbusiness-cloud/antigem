@@ -98,7 +98,7 @@ Every requirement keeps its own ID through deduplication (§51.1). Updated per p
 | ID | § | Requirement | Phase | Status |
 |---|---|---|---|---|
 | SPEC-0061 | 14.1 | Durable run ledger (all §14.1 fields); transactional persistence before UI notify | P02/P07 | VERIFIED |
-| SPEC-0062 | 14.2/55 | Foreground service for active runs (typed, notified, Stop action); WorkManager only bounded recovery; Android 16 quota honesty; force-stop honesty; idempotent duplicate start (runId+startGeneration) | P13 | OPEN |
+| SPEC-0062 | 14.2/55 | Foreground service for active runs (typed, notified, Stop action); WorkManager only bounded recovery; Android 16 quota honesty; force-stop honesty; idempotent duplicate start (runId+startGeneration) | P13 | IMPLEMENTED |
 | SPEC-0063 | 15 | Workspace safety: one canonical root, traversal/symlink rejection, stable ids, hash verification, no concurrent conflicting runs, checkpoints before major edits | P03/P07 | VERIFIED |
 | SPEC-0064 | 16 | Tool risk matrix (READ_ONLY…DESTRUCTIVE/UNKNOWN); unknown ⇒ approval required; min env for stdio MCPs; tool call audit with redaction | P08/P11 | VERIFIED |
 | SPEC-0065 | 17 | Build/test pipeline stages; Android artifact verification fields; assembleDebug alone is not UI proof; COMPLETE only with all mandatory checks passing | P14 | OPEN |
@@ -124,7 +124,7 @@ Every requirement keeps its own ID through deduplication (§51.1). Updated per p
 | SPEC-0080 | 23.8.1 | Delegation/context tests (compact path envelope; worker reads staged paths itself; content:// rejected in adapter contract; immutable snapshot during run; ledger section-by-section; handoff resume) | P06 | VERIFIED |
 | SPEC-0081 | 23.8.2 | Phase-gate tests (failed acceptance blocks advance; next-phase only on evidence; inferred recorded; high-risk pauses; no silent policy rewrite) | P07 | VERIFIED |
 | SPEC-0082 | 23.8.3 | Native control contract tests (prompt≠complete; boundary model switch; hook failure ≠ bypass; Codex schema; NOT_SUPPORTED surfaced) | P04 | VERIFIED |
-| SPEC-0083 | 23.9 | Lifecycle tests (kill/reopen each stage; no duplicate mutating commands; force-stop honesty; FGS/WorkManager policy; concurrent-write lockout) | P13 | OPEN |
+| SPEC-0083 | 23.9 | Lifecycle tests (kill/reopen each stage; no duplicate mutating commands; force-stop honesty; FGS/WorkManager policy; concurrent-write lockout) | P13 | IMPLEMENTED |
 
 ## Source audit dispositions (spec §43–§46, §53)
 
@@ -139,7 +139,7 @@ Every requirement keeps its own ID through deduplication (§51.1). Updated per p
 | SPEC-0090 | 45 AUD-005 | takePersistableUriPermission + staging + reselection on revoke | P03 | VERIFIED |
 | SPEC-0091 | 45 AUD-006 | ZIP-only ⇒ BLOCKED_MISSING_SUBMODULES + recovery; resolved here via initialized checkout | P00 | VERIFIED |
 | SPEC-0092 | 45 AUD-007 | Cleartext inventory + narrowing without breaking loopback/LAN compatibility | P11 | VERIFIED |
-| SPEC-0093 | 45 AUD-008 | No indefinite WorkManager supervisor; typed FGS + durable state; Android 16 quota | P13 | OPEN |
+| SPEC-0093 | 45 AUD-008 | No indefinite WorkManager supervisor; typed FGS + durable state; Android 16 quota | P13 | IMPLEMENTED |
 | SPEC-0094 | 45 AUD-009/010 | Non-publishing verify workflow; declared Go toolchain for tests | P14 | OPEN |
 | SPEC-0095 | 45 AUD-011 | Navigation registry contract tests (unique stable IDs across surfaces) | P12 | VERIFIED |
 | SPEC-0096 | 45 AUD-012 | New logic in isolated engineering modules; no legacy mega-file refactors | all | OPEN |
