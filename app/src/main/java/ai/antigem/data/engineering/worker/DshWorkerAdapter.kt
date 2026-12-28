@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.Flow
  * config label is not taken as proof of the latest MCP revision (§48.4), and quota stays `UNKNOWN` because the
  * upstream offers no verified account-level API (§7.3) — the adapter reports that honestly instead of guessing.
  */
-class DshWorkerAdapter(private val backend: DshChatBackend = DshChatBackend) : WorkerAdapter {
+class DshWorkerAdapter(private val backend: DshChatBackend) : WorkerAdapter {
     override val agentKind = AgentKind.DSH
 
     override fun capabilities(): Set<String> = setOf(

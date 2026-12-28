@@ -124,9 +124,15 @@ environmentally safe), but 3g is below the compile's requirement: **4g is the mi
 completes the compile** (attempt 3: 22m 46s; 3g: OOM at 59m 28s; 2g: GC-thrash with 0 output past
 2 h 15 m).
 
-Attempt 3e (launched 07:2x IST into a freshly-cleaned 4.1 GB-available window — all daemons
-stopped first, log `p12-compile-tuned5.log`): the proven 4g/G1 profile, detached, watcher attached;
-result to be appended. Keeping the app in the foreground raises its oom_score_adj protection.
+Attempt 3e (launched 07:21 IST into a freshly-cleaned 4.1 GB-available window, log
+`p12-compile-tuned5.log`): killed the same way — log ends at the `:app:compileDebugKotlin`
+announcement, 0 class files, watcher dead, PID space reset, and `~/extension-host.log` shows a
+fresh host start at 07:56 (a separate, later restart). Correlating all runs: the low-pressure
+builds survived their full length (2g: 2 h 15 m until my client timeout; 3g: 59 m 28 s until a
+real codegen OOM) while three of four 4g runs died within minutes of the compile's allocation
+spike — consistent with Android killing the backgrounded app under the pressure the 4g spike
+creates (a UID-level kill that setsid cannot escape). Keeping the app in the foreground (screen
+on, app open) protects it; that is the main practical mitigation. Attempt 3f relaunched at 4g.
 
 ## Local pure-Kotlin harness (works)
 Full phase suite (13 test classes) via

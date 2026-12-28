@@ -164,7 +164,7 @@ object TaskEngine {
                     text = "${nameOf(reviewer)} reviewed your work and found issues. Fix them, then finish again:\n${d.ownerLetter}", priority = 3, rootId = t.rootId))
                 Scheduler.kick()
             }
-            else -> update(t.copy(status = d.status, question = (d.question ?: t.question).take(2_000), note = "review ${d.reason.take(120)}"))
+            else -> update(t.copy(status = d.status, question = (d.question ?: t.question).orEmpty().take(2_000), note = "review ${d.reason.take(120)}"))
         }
     }
 

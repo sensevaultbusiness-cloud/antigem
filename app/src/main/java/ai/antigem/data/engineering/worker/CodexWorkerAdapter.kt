@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.Flow
  * success state, provider-switch confirmations are preserved, and rate-limit telemetry comes from the backend's
  * real `account/rateLimits` surface (§7.3). Nothing bypasses the app-server protocol.
  */
-class CodexWorkerAdapter(private val backend: CodexChatBackend = CodexChatBackend) : WorkerAdapter {
+class CodexWorkerAdapter(private val backend: CodexChatBackend) : WorkerAdapter {
     override val agentKind = AgentKind.CODEX
 
     override fun capabilities(): Set<String> = setOf(

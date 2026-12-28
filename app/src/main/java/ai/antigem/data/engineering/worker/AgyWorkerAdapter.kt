@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.Flow
  * The AGY/Antigravity facade (spec §48.5): reuses the hub bridge, instance lifecycle and the real quota summary.
  * Telemetry may be absent or user-disabled: that state stays `UNKNOWN`, never `0` or `AVAILABLE` (§7.3/§48.5).
  */
-class AgyWorkerAdapter(private val backend: AgyChatBackend = AgyChatBackend) : WorkerAdapter {
+class AgyWorkerAdapter(private val backend: AgyChatBackend) : WorkerAdapter {
     override val agentKind = AgentKind.AGY
 
     override fun capabilities(): Set<String> = setOf(

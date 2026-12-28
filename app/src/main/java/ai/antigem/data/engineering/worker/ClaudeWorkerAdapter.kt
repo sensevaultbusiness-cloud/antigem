@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.Flow
  * stay on Claude's own approval surface until the run controller wires them), interrupts stop the live stream, and
  * rate-limit telemetry is read from the backend's live `rate_limit_event` state — never invented.
  */
-class ClaudeWorkerAdapter(private val backend: ClaudeChatBackend = ClaudeChatBackend) : WorkerAdapter {
+class ClaudeWorkerAdapter(private val backend: ClaudeChatBackend) : WorkerAdapter {
     override val agentKind = AgentKind.CLAUDE
 
     override fun capabilities(): Set<String> = setOf(

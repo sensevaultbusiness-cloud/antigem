@@ -100,6 +100,15 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         .stateIn(viewModelScope, SharingStarted.Eagerly, AgentKind.AGY)
 
     init {
+        // The Engineering Assistant's worker adapters (spec §47.1) reuse these canonical backend instances —
+        // no second backend is ever constructed, and registration replaces by agent kind.
+        ai.antigem.data.engineering.worker.WorkerAdapterRegistry.run {
+            register(ai.antigem.data.engineering.worker.OpenCodeWorkerAdapter(openCodeBackend))
+            register(ai.antigem.data.engineering.worker.ClaudeWorkerAdapter(claudeBackend))
+            register(ai.antigem.data.engineering.worker.CodexWorkerAdapter(codexBackend))
+            register(ai.antigem.data.engineering.worker.DshWorkerAdapter(dshBackend))
+            register(ai.antigem.data.engineering.worker.AgyWorkerAdapter(agyBackend))
+        }
         // chats opened before show their kept newest part at once while their agent loads them (see messages)
         ChatTails.init(application)
         // an opened card whose output came cut (a preview, an Antigravity step without its detail): the open chat's

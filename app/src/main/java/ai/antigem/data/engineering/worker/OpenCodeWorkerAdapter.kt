@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.Flow
  * for operations this adapter revision does not drive yet (spec §8.1: unsupported must be explicit, never a silent
  * no-op). The bridge keeps owning the `opencode serve` process (§48.1); nothing here edits the worker's config.
  */
-class OpenCodeWorkerAdapter(private val backend: OpenCodeChatBackend = OpenCodeChatBackend) : WorkerAdapter {
+class OpenCodeWorkerAdapter(private val backend: OpenCodeChatBackend) : WorkerAdapter {
     override val agentKind = AgentKind.OPENCODE
 
     override fun capabilities(): Set<String> = setOf(
@@ -39,7 +39,7 @@ class OpenCodeWorkerAdapter(private val backend: OpenCodeChatBackend = OpenCodeC
             "the OpenCode model catalogue is refreshed live by its own model picker (refreshModels); typed readback lands with P05")
 
     override suspend fun interrupt(session: WorkerSessionRef, reason: String): WorkerResult<Unit> =
-        runCatchingOp("interrupt") { backend.interrupt(session.sessionId).getOrThrow() }
+        op("interrupt") { backend.interrupt(session.sessionId).getOrThrow() }
 
     override suspend fun startOrAttach(request: WorkerStartRequest): WorkerResult<WorkerSessionRef> =
         WorkerResult.NotSupported(agentKind, "startOrAttach",
