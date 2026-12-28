@@ -36,12 +36,13 @@ None.
 ## Next pending step
 
 P12 (full) — Engineering UI and navigation integration (ui/engineering screens, MainActivity/
-PageOverview/FloatingSwitcherWidget wiring, new localization strings). The 2g/SerialGC profile
-cannot compile the app at all (0 class files in 2 h 15 min), but the tuned 4g+G1GC profile
-completes the full app compile in ~23 min (`BUILD FAILED in 22m 46s` with 9 real compile errors
-in never-compiled files — see `docs/engineering/preflight-P12.md`); those 9 errors are fixed
-and a rebuild is iterating. The P12 domain slice (SPEC-0095 navigation registry) is complete
-and verified.
+PageOverview/FloatingSwitcherWidget wiring, new localization strings). Local Gradle compilation
+is environmentally blocked (documented in `docs/engineering/preflight-P12.md`: 2g GC-thrash,
+3g codegen OOM, 4g killed by Android recycling the backgrounded app at the spike — 5/6
+attempts). **CI verifies the full pipeline instead** (run 52230519253 on HEAD `8bc7a04`:
+testDebugUnitTest + assembleDebug + assembleRelease + apksigner + zipalign all green, both
+APKs uploaded; the 9-error fix from the P04/P01 files is CI-verified). P12 full is being
+implemented now with ~31-minute CI verification cycles per push.
 
 Resume from: the phase suite build script at
 `/data/user/0/ai.antigem/files/usr/tmp/opencode/harness/compile-phases.sh`, or on CI via the

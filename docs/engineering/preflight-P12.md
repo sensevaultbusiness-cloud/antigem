@@ -139,7 +139,26 @@ at the `:app:compileDebugKotlin` announcement at 08:04, 0 class files, watcher d
 extension host restarted again at 09:01:24 (fresh `~/extension-host.log`). Fourth consecutive
 4g attempt killed at the spike while the app was backgrounded; the 9-error fix (commit
 `6ca4dc4`) therefore remains CI-pending for its full-compile verification. Attempt 3g
-relaunched at 4g (log `p12-compile-tuned7.log`).
+relaunched at 4g (log `p12-compile-tuned7.log`) — killed the same way (log ends at the compile
+task at 10:45; extension host restarted 11:21). Five of six 4g attempts died at the spike while
+the app was backgrounded; local full-compile verification is closed as **BLOCKED (environmental)**.
+
+## CI verdict (the fix is verified)
+
+GitHub CI (`.github/workflows/ci.yml`) runs the full pipeline on every push to `stage0-closure`
+with a 6 GB-class runner:
+
+- Run **52210294101** (commit `6ca4dc4`, the 9-error fix): **SUCCESS** (31m48s).
+- Run **52230519253** (HEAD `8bc7a04`): **SUCCESS** — android job 29m55s (`:app:testDebugUnitTest`
+  — which compiles and runs all 13 engineering test classes, 93 tests — plus `assembleDebug`,
+  `assembleRelease`, `apksigner verify`, `zipalign -c -v 4`, SHA-256, artifact upload) and go job
+  1m31s. Artifacts: `antigem-debug-apk`, `antigem-release-apk`.
+- Every run before the fix (from P04's broken adapters onward) shows **failure** — CI was red for
+  exactly the 9 errors found locally; the fix turned it green.
+
+**Conclusion:** local Gradle compilation is environmentally blocked on this phone (the kills are
+documented above), but CI verifies everything reliably in ~31-minute cycles. P12 full UI work
+proceeds with CI as the compile/test verifier; no local Gradle builds are attempted anymore.
 
 ## Local pure-Kotlin harness (works)
 Full phase suite (13 test classes) via
@@ -147,11 +166,11 @@ Full phase suite (13 test classes) via
 This is how the P00–P11 and the P12 domain slice (SPEC-0095) were verified.
 
 ## Conclusion for P12
-Under the memory-safe 2g/SerialGC profile the app Kotlin compile does not complete even in 2 h
-(0 class files after ~2 h 15 min; GC-thrash: RSS pinned at the heap cap). With the tuned
-4g + G1GC profile the full app compile completes in ~23 min (heavy swap, but real) — the host
-is capable of locally verifying Android UI changes with ~25-minute compile cycles.
-P12 full (EngineeringScreen.kt + panels; MainActivity/AppViewMode/PageOverview/
-FloatingSwitcherWidget wiring; new localization strings) is therefore unblocked, iterating
-compile-fix cycles on the tuned profile. The domain slice (navigation registry contract,
-SPEC-0095) is VERIFIED. Do not fake the UI build or APK hashes.
+The phone cannot host the full app compile (2g: GC-thrash; 3g: codegen OOM; 4g: Android recycles
+the backgrounded app at the memory spike — 5/6 attempts killed). **CI verifies the full pipeline
+reliably** (both APKs, all tests, signature/alignment checks, ~31-minute cycles), and the
+committed fix + domain slices are CI-green on HEAD (`8bc7a04`, run 52230519253). P12 full
+(EngineeringScreen.kt + panels; MainActivity/AppViewMode/PageOverview/FloatingSwitcherWidget
+wiring; new localization strings) proceeds with **CI as the compile verifier**. The domain slice
+(navigation registry contract, SPEC-0095) is VERIFIED (local harness + CI). Do not fake the UI
+build or APK hashes.
