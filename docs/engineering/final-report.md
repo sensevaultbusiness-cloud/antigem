@@ -3,7 +3,8 @@
 Spec: `AntiGem_Engineering_Assistant_Clean_Implementation_Spec (1).md`
 Spec SHA-256: `46999d8b830a907496f698fab4f8202de1511483143dd3d9a02da138b8d6b56b` (verified)
 Baseline archive `antigem-2.0.9.zip` SHA-256: `2f7b2c69f59948f91327cf5566e4716d3a1585bbd088a70436c060915d6757a` (verified)
-Worktree at report generation: `1a5123ac` (P14 part 1; the closure docs commit follows this report)
+Worktree at report generation: `1a5123ac` (P14 part 1); closure docs committed as `2914d4e1` and
+CI-verified by run 52248059139 (✓ android 22m14s, ✓ go 1m51s) — the final green run of this phase
 Execution mode: `AUTHORIZED_BUILD_RELEASE` — build/verify only, non-force pushes to `stage0-closure`
 only, no Play upload, no public release/tag, no version bump (AUD-014).
 
@@ -90,8 +91,9 @@ appendix (P14)".
 2. CI (every push, `.github/workflows/ci.yml`): `go test ./...` (agy_ide_bridge, netcap; Go 1.26.12),
    `./gradlew --no-daemon --no-configuration-cache :app:testDebugUnitTest`, `:app:assembleDebug`,
    `:app:assembleRelease`, `apksigner verify --verbose --print-certs`, `zipalign -c -v 4`, `sha256sum`.
-   Green runs on `stage0-closure`: 52210294101, 52230519253, 52238412482 (P12 full), 52243017906 (P13).
-   Watch command: `gh run watch <id> --exit-status --interval 120` → exit 0 (P12, P13).
+   Green runs on `stage0-closure`: 52210294101, 52230519253, 52238412482 (P12 full), 52243017906
+   (P13), 52248059139 (closure docs). Watch command: `gh run watch <id> --exit-status --interval 120`
+   → exit 0 (P12, P13, closure).
 3. Closure audits (each executed; outputs summarized in the ledger appendix): `git log 6451a2c..HEAD --
    version.json` (empty) · `git diff --stat 6451a2c..HEAD` on build/gradle files (empty) ·
    `git ls-remote --tags origin` (empty) · manifest diff (engineering service block only) ·

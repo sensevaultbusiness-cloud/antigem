@@ -49,7 +49,8 @@
   AUD-014 scoping, install/rollback, honest NOT_RUN list).
 - P14 (closure): ledger closure with executed evidence (appendix in requirement-ledger.md; 121 VERIFIED /
   1 BLOCKED / 1 OPEN of 123), PROGRESS + final-report rewritten in the §63 format, dispatch-limitation
-  recorded (HTTP 422 until the file reaches the default branch), workstation DB milestone recorded.
+  recorded (HTTP 422 until the file reaches the default branch), §26 deliverables map
+  (docs/engineering/DELIVERABLES.md), workstation DB milestone recorded.
 
 Evidence (all executed):
 - Local harness (standalone kotlinc 2.5.0 + JUnit 4.13.2, full suite in one clean build):
@@ -64,8 +65,8 @@ Evidence (all executed):
 
 ## In progress
 
-None. (The closure docs commit's own CI run is the last verification; watch it with
-`gh run watch <id> --exit-status --interval 120`.)
+None. The closure docs commit's own CI run is green too: run 52248059139
+(✓ android 22m14s: full unit suite + both APKs + signature/alignment; ✓ go 1m51s).
 
 ## Next pending step
 
